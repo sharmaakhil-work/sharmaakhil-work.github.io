@@ -4,44 +4,53 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { caseStudies } from "@/content";
 
+const groups = Array.from(new Set(caseStudies.map((c) => c.group)));
+
 export function CaseStudies() {
   const [active, setActive] = useState(caseStudies[0].id);
   const reduce = useReducedMotion();
   const study = caseStudies.find((c) => c.id === active)!;
 
   return (
-    <div className="grid gap-8 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:gap-12">
+    <div className="grid gap-8 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] md:gap-12">
       <div
         role="tablist"
         aria-label="Case studies"
         aria-orientation="vertical"
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:sticky md:top-24 md:mx-0 md:flex-col md:gap-1 md:self-start md:overflow-visible md:px-0"
       >
-        {caseStudies.map((c) => {
-          const selected = c.id === active;
-          return (
-            <button
-              key={c.id}
-              role="tab"
-              id={`tab-${c.id}`}
-              aria-selected={selected}
-              aria-controls={`panel-${c.id}`}
-              onClick={() => setActive(c.id)}
-              className={`relative shrink-0 whitespace-nowrap rounded-[10px] px-4 py-3 text-left text-[15px] transition-colors md:whitespace-normal ${
-                selected ? "text-fg" : "text-muted hover:text-fg"
-              }`}
-            >
-              {selected && (
-                <motion.span
-                  layoutId={reduce ? undefined : "case-pill"}
-                  className="absolute inset-0 rounded-[10px] bg-surface ring-1 ring-line"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                />
-              )}
-              <span className="relative">{c.short}</span>
-            </button>
-          );
-        })}
+        {groups.map((g) => (
+          <div key={g} className="contents md:block md:pb-5 md:last:pb-0">
+            <p className="hidden px-4 pb-2 text-xs font-medium text-muted md:block">{g}</p>
+            {caseStudies
+              .filter((c) => c.group === g)
+              .map((c) => {
+                const selected = c.id === active;
+                return (
+                  <button
+                    key={c.id}
+                    role="tab"
+                    id={`tab-${c.id}`}
+                    aria-selected={selected}
+                    aria-controls={`panel-${c.id}`}
+                    onClick={() => setActive(c.id)}
+                    className={`relative shrink-0 whitespace-nowrap rounded-[10px] px-4 py-2.5 text-left text-[15px] transition-colors md:block md:w-full md:whitespace-normal ${
+                      selected ? "text-fg" : "text-muted hover:text-fg"
+                    }`}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId={reduce ? undefined : "case-pill"}
+                        className="absolute inset-0 rounded-[10px] bg-surface ring-1 ring-line"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    <span className="relative">{c.short}</span>
+                  </button>
+                );
+              })}
+          </div>
+        ))}
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
@@ -59,17 +68,52 @@ export function CaseStudies() {
           <p className="font-mono text-sm text-muted">{study.company}</p>
           <h3 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{study.title}</h3>
 
-          <p className="mt-6 max-w-[65ch] text-[17px] leading-relaxed text-muted">{study.problem}</p>
+          <p className="mt-5 max-w-[65ch] text-lg leading-relaxed text-fg">{study.plain}</p>
+
+          <h4 className="mt-8 text-sm font-medium text-fg">The problem</h4>
+          <p className="mt-2 max-w-[65ch] leading-relaxed text-muted">{study.problem}</p>
 
           <h4 className="mt-8 text-sm font-medium text-fg">What I did</h4>
           <ul className="mt-3 max-w-[65ch] space-y-3">
             {study.approach.map((a) => (
               <li key={a} className="grid grid-cols-[14px_1fr] gap-3 leading-relaxed text-fg/90">
-                <span aria-hidden className="mt-[10px] h-px w-3.5 bg-accent" />
+                <span aria-hidden className="mt-[11px] h-px w-3.5 bg-accent" />
                 <span>{a}</span>
               </li>
             ))}
           </ul>
+
+          {study.table && (
+            <figure className="mt-8 overflow-hidden rounded-[10px] border border-line">
+              <figcaption className="border-b border-line bg-surface px-4 py-2.5 font-mono text-xs text-muted">
+                {study.table.caption}
+              </figcaption>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="text-muted">
+                      {study.table.head.map((h) => (
+                        <th key={h} scope="col" className="px-4 py-2.5 font-medium">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {study.table.rows.map((r) => (
+                      <tr key={r.join()} className="border-t border-line">
+                        {r.map((cell, i) => (
+                          <td key={i} className="px-4 py-3 font-mono tabular-nums text-fg">
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </figure>
+          )}
 
           {study.code && (
             <figure className="mt-8 overflow-hidden rounded-[10px] border border-line bg-surface">

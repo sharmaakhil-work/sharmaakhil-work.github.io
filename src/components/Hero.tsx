@@ -17,17 +17,17 @@ export function Hero() {
     <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 md:px-8 md:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
       <div>
         <motion.p {...item(0)} className="font-mono text-sm text-accent">
-          {person.name}, {person.role}
+          {person.name}, {person.role}, {person.focus}
         </motion.p>
         <motion.h1
           {...item(1)}
           className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tighter md:text-5xl lg:text-6xl"
         >
-          Backend systems that stay correct under load.
+          Production LLM systems, built like billing systems.
         </motion.h1>
         <motion.p {...item(2)} className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted">
-          Seven years building billing pipelines, Postgres at hundreds of millions of rows, and LLM
-          infrastructure for SaaS.
+          Seven years in backend. Now shipping agents, retrieval and evals to production, with hard
+          limits on cost and risk.
         </motion.p>
         <motion.div {...item(3)} className="mt-9 flex flex-wrap gap-3">
           <a

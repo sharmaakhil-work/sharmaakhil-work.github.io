@@ -1,1 +1,1 @@
-Akhil Sharma, Senior Backend Engineer: backend systems that stay correct under load
+Akhil Sharma, Senior Backend Engineer, LLM systems: production LLM systems, built like billing systems

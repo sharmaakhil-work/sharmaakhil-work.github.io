@@ -49,7 +49,7 @@ export default function Home() {
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-y-10 px-5 py-14 sm:grid-cols-2 md:px-8 lg:grid-cols-4 lg:gap-x-10">
             {impact.map((m, i) => (
               <Reveal key={m.value} delay={i * 0.06}>
-                <p className="font-mono text-4xl font-medium tracking-tight tabular-nums md:text-5xl">{m.value}</p>
+                <p className="whitespace-nowrap font-mono text-4xl font-medium tracking-tight tabular-nums lg:text-[2.6rem]">{m.value}</p>
                 <p className="mt-3 max-w-[30ch] text-[15px] leading-relaxed text-muted">{m.label}</p>
               </Reveal>
             ))}
@@ -60,7 +60,7 @@ export default function Home() {
           <Reveal>
             <SectionHeading>Selected work</SectionHeading>
             <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-muted">
-              Production problems I owned end to end: what broke, what I changed, and what it fixed.
+              AI systems I built for production, and the backend correctness work underneath them.
             </p>
           </Reveal>
           <Reveal className="mt-14">
@@ -98,6 +98,7 @@ export default function Home() {
                       <p className={`mt-4 max-w-[52ch] leading-relaxed text-muted`}>
                         {p.summary}
                       </p>
+                      <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-fg/80">{p.status}</p>
                     </div>
                     <div>
                       <p
