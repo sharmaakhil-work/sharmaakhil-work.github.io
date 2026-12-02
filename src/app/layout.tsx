@@ -6,6 +6,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sharmaakhil-work.github.io"),
   title: "Akhil Sharma | Senior Backend Engineer",
   description:
     "Backend engineer with 7 years in billing correctness, Postgres at scale and LLM cost engineering. Case studies from production.",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     description: "Backend systems that stay correct under load. Case studies from production.",
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

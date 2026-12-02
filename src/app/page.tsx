@@ -197,6 +197,7 @@ export default function Home() {
               </a>
             </div>
             <p className="mt-6 font-mono text-sm text-muted">{person.email}</p>
+            <p className="mt-2 font-mono text-sm text-muted">{person.notice}</p>
           </Reveal>
         </section>
       </main>

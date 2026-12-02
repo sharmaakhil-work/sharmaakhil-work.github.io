@@ -7,6 +7,7 @@ export const person = {
   linkedin: "https://www.linkedin.com/in/akhilsharma-work",
   github: "https://github.com/sharmaakhil-work",
   resume: "/Akhil-Sharma-Resume.pdf",
+  notice: "Notice period: 30 days, can be shortened to 15",
 };
 
 export const impact = [

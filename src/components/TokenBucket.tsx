@@ -304,7 +304,7 @@ export function TokenBucket() {
         className="mt-2 w-full accent-[var(--accent)]"
       />
       <figcaption className="mt-4 text-sm leading-relaxed text-muted">
-        The rate limiter from my second case study, running live: two services, one shared 3,000 RPM budget.
+        A simulation of the token-bucket algorithm from case study 2: two services, one shared 3,000 RPM budget.
       </figcaption>
     </figure>
   );
