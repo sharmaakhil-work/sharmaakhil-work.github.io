@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowDownIcon, FileArrowDownIcon } from "@phosphor-icons/react";
 import { person } from "@/content";
-import { TokenBucket } from "./TokenBucket";
+import { CostLadder } from "./CostLadder";
 
 export function Hero() {
   const reduce = useReducedMotion();
@@ -48,7 +48,7 @@ export function Hero() {
       </div>
 
       <motion.div {...item(2)}>
-        <TokenBucket />
+        <CostLadder />
       </motion.div>
     </section>
   );

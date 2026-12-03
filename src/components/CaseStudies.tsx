@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { caseStudies } from "@/content";
+import { TokenBucket } from "./TokenBucket";
 
 const groups = Array.from(new Set(caseStudies.map((c) => c.group)));
 
@@ -11,8 +12,15 @@ export function CaseStudies() {
   const reduce = useReducedMotion();
   const study = caseStudies.find((c) => c.id === active)!;
 
+  const counts = groups.map(
+    (g) => `${caseStudies.filter((c) => c.group === g).length} on ${g === "Backend correctness" ? "backend correctness" : "AI systems"}`,
+  );
+
   return (
     <div className="grid gap-8 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] md:gap-12">
+      <p className="-mb-5 text-sm text-muted md:hidden">
+        {caseStudies.length} case studies: {counts.join(", ")}. Swipe the tabs to see them all.
+      </p>
       <div
         role="tablist"
         aria-label="Case studies"
@@ -113,6 +121,12 @@ export function CaseStudies() {
                 </table>
               </div>
             </figure>
+          )}
+
+          {study.id === "ratelimit" && (
+            <div className="mt-8">
+              <TokenBucket />
+            </div>
           )}
 
           {study.code && (

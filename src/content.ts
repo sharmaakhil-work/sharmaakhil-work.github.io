@@ -19,8 +19,8 @@ export const impact = [
     label: "reviewer edit rate on AI-drafted customer emails, the evidence used to remove the human review gate",
   },
   {
-    value: "91.5%",
-    label: "retrieval recall (from 89.4%), measured by an eval harness that gates CI",
+    value: "313 / 313",
+    label: "AI-drafted emails approved without a single edit in one day, before the review gate was removed",
   },
   {
     value: "$0.18",
@@ -71,7 +71,7 @@ export const caseStudies: CaseStudy[] = [
   {
     id: "autonomy",
     group: "AI systems in production",
-    short: "Removing a review gate on evidence",
+    short: "Auto-sending AI emails",
     title: "Letting an AI send customer email, once the data said it was safe",
     company: "Smartlead.ai",
     plain:
@@ -98,7 +98,7 @@ export const caseStudies: CaseStudy[] = [
     problem:
       "An internal copilot answers questions over two production Postgres warehouses that also hold PII, auth tables, audit trails and secrets. Prompt instructions are not a security boundary.",
     approach: [
-      "Made the database enforce it: a SELECT-only role inside BEGIN READ ONLY with a 5-second statement timeout, and an explicit table denylist (covering the copilot's own chat history, so it can't read other users' conversations).",
+      "Made the database enforce it: a SELECT-only role inside BEGIN READ ONLY with a 5-second statement timeout, a table allowlist by prefix, and an explicit denylist on top (covering the copilot's own chat history, so it can't read other users' conversations).",
       "Routed common questions to the dashboard's own API endpoints, carrying the user's session, so answers match the UI exactly and inherit that user's permissions.",
       "Resolved every tool call to an operation id checked against a code-owned risk registry with required validators. A CI script reconciles the rules against the registry, and tools a user isn't eligible for are removed before the model ever sees them.",
       "Built post-generation guards for two real failure modes (numbers that don't match job results, and claimed actions with no successful tool call) as staged rollouts: off, shadow, refuse, rewrite, with a written promotion bar of under 2% false positives over seven days in shadow.",
@@ -179,7 +179,7 @@ export const caseStudies: CaseStudy[] = [
   {
     id: "pooling",
     group: "Backend correctness",
-    short: "A double charge from pooling",
+    short: "Double-charge bug",
     title: "Customers charged twice, caused by connection pooling",
     company: "Smartlead.ai",
     plain:
