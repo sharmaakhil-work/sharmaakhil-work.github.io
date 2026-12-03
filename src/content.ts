@@ -20,11 +20,11 @@ export const impact = [
   },
   {
     value: "313 / 313",
-    label: "AI-drafted emails approved without a single edit in one day, before the review gate was removed",
+    label: "AI-drafted emails approved without an edit in one day, before the review gate was removed. One day is a small sample, but even so the true rate is at least 99% (95% confidence)",
   },
   {
     value: "$0.18",
-    label: "median cost per agent run, from targets set on 200 production runs, with a hard $0.80 kill",
+    label: "median cost per agent run across 200 production runs, with a hard stop at $0.80",
   },
   {
     value: "13.9k → 3k",
@@ -49,26 +49,6 @@ export type CaseStudy = {
 
 export const caseStudies: CaseStudy[] = [
   {
-    id: "platform",
-    group: "AI systems in production",
-    short: "AI engineering platform",
-    title: "One AI engineering platform for six departments",
-    company: "Smartlead.ai",
-    plain:
-      "Every team was using AI coding tools differently. I built one shared toolkit for six departments, with safety rails built in.",
-    problem:
-      "AI tooling across the company was unstandardised, agents had no grounding in our codebases, and hand-written tool definitions could quietly drift from the real API.",
-    approach: [
-      "Built an internal Claude Code plugin marketplace: six department bundles (base, engineering, operations, support, product, marketing), each with agents, skills and commands, plus per-repo context files so agents understand the code they touch.",
-      "Generated the agents' tool definitions from the Swagger document instead of writing them by hand, so the API and what agents can call cannot drift apart.",
-      "Added pre-tool-use hooks that block any agent query on ten large partitioned tables unless it filters on the partition key, plus blanket blocks on writes, SELECT * and credential leakage.",
-      "Made three agents first-class CI steps (nightly failure triage, a flake fixer, a PR reviewer), each with narrowed credentials and hard limits: the fixer may push only after three consecutive passing runs, and only as a draft PR.",
-    ],
-    outcome:
-      "Six department bundles shipped on one standard, with the dangerous cases (full-table scans, writes, drift, ambient repo access) blocked mechanically rather than by instructions.",
-    tags: ["Claude Code", "Agents", "MCP", "Guardrails", "CI"],
-  },
-  {
     id: "autonomy",
     group: "AI systems in production",
     short: "Auto-sending AI emails",
@@ -80,12 +60,55 @@ export const caseStudies: CaseStudy[] = [
       "A nightly pipeline turned churn predictions into personalised outreach, but every draft waited for a human. Removing that gate is a real risk decision, so it needed evidence, not optimism.",
     approach: [
       "Measured what reviewers actually changed: 274 of 289 edits across a release series were the same transformation, so it moved out of the prompt and into deterministic code.",
-      "Kept moving corrections into code until the edit rate reached zero: 313 of 313 drafts approved without edits in a single day.",
+      "Kept moving corrections into code until the edit rate reached zero: 313 of 313 drafts approved without edits in a single day. That is one day, so I read it as \"the true rate is at least 99%\" (95% confidence), not as perfection.",
       "Removed the gate but kept a one-hour scheduled-send floor, so a person can still cancel anything before it goes out.",
       "Caught the side effect: removing the review step also removed a tag write that suppressed a parallel campaign, causing a double send. Fixed by tagging at both draft and send time.",
     ],
     outcome: "Reviewer edit rate fell from 17% to zero, and the outreach now runs without a manual approval step.",
     tags: ["LLM pipelines", "Structured output", "Human in the loop"],
+  },
+  {
+    id: "cost",
+    group: "AI systems in production",
+    short: "LLM cost and latency",
+    title: "LLM cost with a hard stop on every run",
+    company: "Smartlead.ai",
+    plain:
+      "AI calls cost money. I measured what each run really costs, put a hard stop on every run, and sent bulk jobs down the cheaper slow lane only where waiting a day was acceptable.",
+    problem:
+      "Agent runs had no cost ceiling, and backfills across 250,000 campaigns had to be affordable without slowing the jobs that run every few minutes.",
+    approach: [
+      "Routed by how fresh the answer has to be, not by price: the recurring path is hard-blocked from the batch API because its window can't absorb a 24-hour turnaround, and only backfills go to batch. The half price is the provider's; my part was deciding which work can wait a day. Batches are capped at 25,000 requests, because at about 9 KB a request the 256 MB size limit binds before the request cap.",
+      "Set cost targets from 200 production runs (median $0.18, p95 $0.54) with a hard $0.80 ceiling that terminates the run.",
+      "Designed a per-user daily cap on budget escalation, so prompt injection can't drive cost up. It isn't switched on in production yet: its counter is per process and has to move to shared state first.",
+      "Rebuilt the system prompt so a ~6,200-token base is identical for every user and can be cached, and warm the top three intents every four minutes, inside the five-minute cache lifetime, against cold runs of 39 to 45 seconds. I didn't record latency after the change, so I don't claim an improvement.",
+    ],
+    outcome:
+      "Every agent run has a measured cost profile and a hard stop, and the jobs that need fresh answers never wait on a 24-hour batch.",
+    tags: ["Anthropic API", "Batch API", "Prompt caching", "Cost limits"],
+    table: {
+      caption: "Cost per agent run, from 200 production runs",
+      head: ["Median", "p90", "p95", "Max seen", "Hard stop"],
+      rows: [["$0.18", "$0.44", "$0.54", "$0.71", "$0.80"]],
+    },
+  },
+  {
+    id: "retrieval",
+    group: "AI systems in production",
+    short: "Retrieval and evals",
+    title: "Hybrid retrieval with an eval gate in CI",
+    company: "Smartlead.ai",
+    plain:
+      "The AI looks up the right reference material before answering. I measured how often it finds it, improved that, and made it impossible to ship a version that finds it less often.",
+    problem:
+      "Retrieval quality was being tuned by feel, and an eval that fails the same way for a quality drop and for its own crash quietly stops protecting anything.",
+    approach: [
+      "Combined meaning-based (vector) search with keyword search, merged the two rankings (reciprocal rank fusion), then had an LLM re-rank the combined list. If the re-ranker fails, the original order is kept, so no result is ever silently dropped.",
+      "Recorded every tuning change against a golden set: how often the right document is found, how often it makes it into the prompt, and how high it ranks, per coverage class. The golden set is small, so I treat single-query moves as noise and the regression gate as the real product.",
+      "Gated CI on the harness with distinct exit codes: 1 for a quality regression, 2 for infrastructure failure, so a crashed run can never pass for a clean one.",
+    ],
+    outcome: "Every change to how the AI finds information is now measured before it ships, and a change that makes it worse cannot be merged.",
+    tags: ["RAG", "pgvector", "Reranking", "Evals", "CI"],
   },
   {
     id: "safety",
@@ -108,55 +131,24 @@ export const caseStudies: CaseStudy[] = [
     tags: ["Agents", "Text-to-SQL", "Postgres", "Guardrails", "Evals"],
   },
   {
-    id: "retrieval",
+    id: "platform",
     group: "AI systems in production",
-    short: "Retrieval and evals",
-    title: "Hybrid retrieval tuned on measurements, gated in CI",
+    short: "AI engineering platform",
+    title: "One AI engineering platform for six departments",
     company: "Smartlead.ai",
     plain:
-      "The AI looks up the right reference material before answering. I measured how often it finds it, improved that, and made it impossible to ship a version that finds it less often.",
+      "Every team was using AI coding tools differently. I built one shared toolkit for six departments, with safety rails built in.",
     problem:
-      "Retrieval quality was being tuned by feel, and an eval that fails the same way for a quality drop and for its own crash quietly stops protecting anything.",
+      "AI tooling across the company was unstandardised, agents had no grounding in our codebases, and hand-written tool definitions could quietly drift from the real API.",
     approach: [
-      "Fused a dense vector arm and a keyword arm with reciprocal rank fusion, then had an LLM re-rank the combined list. If the re-ranker fails, the original order is kept, so no result is ever silently dropped.",
-      "Recorded every tuning change against a golden set: recall, in-prompt recall and mean reciprocal rank per coverage class.",
-      "Gated CI on the harness with distinct exit codes: 1 for a quality regression, 2 for infrastructure failure, so a crashed run can never pass for a clean one.",
-    ],
-    outcome: "Every change to how the AI finds information is now measured before it ships, and a change that makes it worse cannot be merged.",
-    tags: ["RAG", "pgvector", "Reranking", "Evals", "CI"],
-    table: {
-      caption: "Tuning receipts",
-      head: ["Change", "Metric", "Before", "After"],
-      rows: [
-        ["Retrieve 5 candidates instead of 3", "Recall", "89.4%", "91.5%"],
-        ["Align the prompt guard threshold", "In-prompt recall", "85.1%", "89.4%"],
-      ],
-    },
-  },
-  {
-    id: "cost",
-    group: "AI systems in production",
-    short: "LLM cost and latency",
-    title: "LLM cost and latency, run like an SLO",
-    company: "Smartlead.ai",
-    plain:
-      "AI calls cost money and take time. I gave every run a budget with a hard stop, halved the cost of bulk jobs, and kept the cache warm to avoid slow cold starts.",
-    problem:
-      "Agent runs had no cost ceiling, cold runs took 39 to 45 seconds with zero cache hits, and backfills across 250,000 campaigns needed to be affordable.",
-    approach: [
-      "Batch pricing is half price by default; the engineering was sizing it. At about 9 KB per request the 256 MB batch size limit binds long before the 100,000-request cap, so batches are capped at 25,000 requests with headroom.",
-      "Routed by freshness, not just price: backfills default to batch, and the recurring path is hard-blocked from it because its window can't absorb a 24-hour turnaround.",
-      "Codified cost targets from 200 production runs, with a hard ceiling that terminates the run, and capped budget escalation per user per day so prompt injection can't drive cost up. That cap's counter is per process today and moves to shared state before the production flip.",
-      "Rebuilt the system prompt as three cache-breakpointed blocks led by a ~6,200-token base identical for every user, and warmed the top three intents every four minutes, inside the five-minute cache TTL.",
+      "Built an internal Claude Code plugin marketplace: six department bundles (base, engineering, operations, support, product, marketing), each with agents, skills and commands, plus per-repo context files so agents understand the code they touch.",
+      "Generated the agents' tool definitions from the Swagger document instead of writing them by hand, so the API and what agents can call cannot drift apart.",
+      "Added pre-tool-use hooks that block any agent query on ten large partitioned tables unless it filters on the partition key, plus blanket blocks on writes, SELECT * and credential leakage.",
+      "Made three agents first-class CI steps (nightly failure triage, a flake fixer, a PR reviewer), each with narrowed credentials and hard limits: the fixer may push only after three consecutive passing runs, and only as a draft PR.",
     ],
     outcome:
-      "Backfills run at half the cost, agent runs have explicit cost targets and a hard ceiling, and the cache is kept warm on purpose instead of paying the cold-start penalty on first requests.",
-    tags: ["Anthropic API", "Batch API", "Prompt caching", "Cost SLOs"],
-    table: {
-      caption: "Cost per agent run, from 200 production runs",
-      head: ["Median", "p90", "p95", "Max seen", "Hard kill"],
-      rows: [["$0.18", "$0.44", "$0.54", "$0.71", "$0.80"]],
-    },
+      "Six department bundles shipped on one standard, with the dangerous cases (full-table scans, writes, drift, ambient repo access) blocked mechanically rather than by instructions.",
+    tags: ["Claude Code", "Agents", "MCP", "Guardrails", "CI"],
   },
   {
     id: "ratelimit",
@@ -173,7 +165,7 @@ export const caseStudies: CaseStudy[] = [
       "Added an acquired-vs-completed gauge pair, so any code path that bypasses the limiter shows up as a diverging metric instead of a vendor ban.",
       "It fails open if Redis is down. That is a deliberate availability call, and the conditions for flipping it are written into the design notes.",
     ],
-    outcome: "The 4.6× breach is closed, and the bound holds by construction rather than by traffic luck.",
+    outcome: "The 4.6× breach is closed: while Redis is up, the cap holds by construction rather than by traffic luck. If Redis goes down the limiter fails open, which is the trade-off I chose and wrote down.",
     tags: ["Redis", "Lua", "Rate limiting", "Observability"],
   },
   {
@@ -215,7 +207,7 @@ WHERE user_id = $1
       "A batch-of-25 phone-number enrichment job could double-charge a customer, or deliver without charging, whenever a worker died mid-batch.",
     approach: [
       "Rebuilt it as a per-lead queue in Postgres: idempotent enqueue through a unique constraint, and workers claiming rows with FOR UPDATE SKIP LOCKED, so no message broker is needed.",
-      "Reserve a wallet hold before delivery. The winner of an INSERT ... ON CONFLICT DO NOTHING captures its hold and the loser refunds its own; per-job transaction IDs act as fencing tokens, so a loser can never release the winner's hold.",
+      "Reserve a wallet hold before delivery. The winner of an INSERT ... ON CONFLICT DO NOTHING captures its hold and the loser refunds its own; each job's transaction ID marks whose hold is whose (a fencing token), so a losing worker can never release the winner's hold.",
       "Made every ambiguous error on crash-resume fail in the direction that costs us money, never the customer.",
     ],
     outcome:
@@ -260,7 +252,7 @@ export const projects = [
     summary:
       "Multi-hop question answering over SEC filings. A knowledge graph handles the hops, vector search supplies the text, and every claim carries a citation checked against what was retrieved.",
     status:
-      "Measured so far: entity resolution at precision 1.00 and recall 0.905 on 64 labelled pairs. The graph vs vector benchmark by hop count is in progress.",
+      "Graph built from 25 proxy statements and 11 10-Ks: 2,782 entities, 3,840 relationships, every edge checked against a verbatim quote. Entity resolution: 38 of 42 true matches found, no false merges (64 labelled pairs, so the intervals are wide). The graph vs vector benchmark is next.",
     stack: ["Python", "Neo4j", "pgvector", "Claude", "FastAPI"],
     visual: "NVIDIA ←SUPPLIES─ supplier ←DIRECTOR_OF─ person ─DIRECTOR_OF→ company",
   },
@@ -286,7 +278,7 @@ export const experience = [
     company: "GoHighLevel",
     role: "Software Development Engineer 3",
     period: "Apr 2025 - Nov 2025",
-    note: "Held the payments data layer in a small team. Wrote the query standards the team used, set the review bar on payments queries, and cut response times on critical endpoints by up to 40%.",
+    note: "Owned the payments data layer in a small team. Wrote the query standards the team used, set the review bar on payments queries, and cut response times on critical endpoints by up to 40%.",
   },
   {
     company: "Engagedly",

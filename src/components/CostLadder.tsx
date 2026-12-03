@@ -49,7 +49,7 @@ export function CostLadder() {
         viewBox={`0 0 ${W} ${H}`}
         className="mt-3 block w-full"
         role="img"
-        aria-label={`Run cost percentiles: median $0.18, p90 $0.44, p95 $0.54, max seen $0.71, hard kill at $0.80. Selected ceiling ${usd(ceiling)}.`}
+        aria-label={`Run cost percentiles: median $0.18, p90 $0.44, p95 $0.54, max seen $0.71, hard stop at $0.80. Selected ceiling ${usd(ceiling)}.`}
       >
         {/* region a ceiling would cut off */}
         <rect
@@ -82,7 +82,7 @@ export function CostLadder() {
           strokeDasharray="4 3"
         />
         <text x={x(0.8)} y={BASE_Y - 58} textAnchor="middle" className="fill-[var(--fg)] font-mono text-[13px] md:text-[12px]">
-          hard kill
+          hard stop
         </text>
 
         {/* selected ceiling */}
@@ -123,7 +123,7 @@ export function CostLadder() {
       </svg>
 
       <fieldset className="mt-4">
-        <legend className="text-sm text-muted">Try a different kill ceiling</legend>
+        <legend className="text-sm text-muted">Try a different cost cap</legend>
         <div className="mt-2 grid grid-cols-5 gap-1 rounded-[10px] bg-bg p-1">
           {stops.map((s) => (
             <button
@@ -143,12 +143,12 @@ export function CostLadder() {
 
       <p className="mt-4 min-h-[3rem] leading-relaxed text-fg" aria-live="polite">
         <span className="font-mono">{usd(ceiling)}</span>
-        {stop.chosen ? " (the ceiling I chose): " : ": "}
+        {stop.chosen ? " (the cap I chose): " : ": "}
         {stop.verdict}
       </p>
 
       <figcaption className="mt-3 text-sm leading-relaxed text-muted">
-        From my LLM cost case study. A run that reaches the ceiling is terminated.
+        From my LLM cost case study. A run that reaches the cap is stopped.
       </figcaption>
     </figure>
   );
