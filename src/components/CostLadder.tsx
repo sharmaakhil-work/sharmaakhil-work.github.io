@@ -11,7 +11,7 @@ import { useState } from "react";
 const MAX_X = 0.9;
 const W = 400;
 const H = 150;
-const PAD_L = 16;
+const PAD_L = 22;
 const PAD_R = 16;
 const BASE_Y = 92;
 
@@ -65,7 +65,7 @@ export function CostLadder() {
         {[0, 0.2, 0.4, 0.6, 0.8].map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={BASE_Y} y2={BASE_Y + 5} className="stroke-[var(--line)]" />
-            <text x={x(t)} y={BASE_Y + 20} textAnchor="middle" className="fill-[var(--muted)] font-mono text-[12px]">
+            <text x={x(t)} y={BASE_Y + 20} textAnchor="middle" className="fill-[var(--muted)] font-mono text-[13px] md:text-[12px]">
               {usd(t)}
             </text>
           </g>
@@ -81,7 +81,7 @@ export function CostLadder() {
           strokeWidth={2}
           strokeDasharray="4 3"
         />
-        <text x={x(0.8)} y={BASE_Y - 58} textAnchor="middle" className="fill-[var(--fg)] font-mono text-[12px]">
+        <text x={x(0.8)} y={BASE_Y - 58} textAnchor="middle" className="fill-[var(--fg)] font-mono text-[13px] md:text-[12px]">
           hard kill
         </text>
 
@@ -114,7 +114,7 @@ export function CostLadder() {
               y={p.above ? BASE_Y - 15 : BASE_Y + 38}
               textAnchor={"end" in p ? "end" : "middle"}
               dx={"end" in p ? 6 : 0}
-              className="fill-[var(--fg)] font-mono text-[12px]"
+              className="fill-[var(--fg)] font-mono text-[13px] md:text-[12px]"
             >
               {p.label} {usd(p.value)}
             </text>

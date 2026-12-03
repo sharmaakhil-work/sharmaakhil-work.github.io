@@ -118,11 +118,11 @@ export const caseStudies: CaseStudy[] = [
     problem:
       "Retrieval quality was being tuned by feel, and an eval that fails the same way for a quality drop and for its own crash quietly stops protecting anything.",
     approach: [
-      "Fused a dense vector arm and a keyword arm with reciprocal rank fusion, with an LLM as a listwise reranker held to a never-throws contract so no candidate is silently dropped.",
+      "Fused a dense vector arm and a keyword arm with reciprocal rank fusion, then had an LLM re-rank the combined list. If the re-ranker fails, the original order is kept, so no result is ever silently dropped.",
       "Recorded every tuning change against a golden set: recall, in-prompt recall and mean reciprocal rank per coverage class.",
       "Gated CI on the harness with distinct exit codes: 1 for a quality regression, 2 for infrastructure failure, so a crashed run can never pass for a clean one.",
     ],
-    outcome: "Every retrieval change now ships with a scorecard, and a regression blocks the merge.",
+    outcome: "Every change to how the AI finds information is now measured before it ships, and a change that makes it worse cannot be merged.",
     tags: ["RAG", "pgvector", "Reranking", "Evals", "CI"],
     table: {
       caption: "Tuning receipts",
@@ -146,7 +146,7 @@ export const caseStudies: CaseStudy[] = [
     approach: [
       "Batch pricing is half price by default; the engineering was sizing it. At about 9 KB per request the 256 MB batch size limit binds long before the 100,000-request cap, so batches are capped at 25,000 requests with headroom.",
       "Routed by freshness, not just price: backfills default to batch, and the recurring path is hard-blocked from it because its window can't absorb a 24-hour turnaround.",
-      "Codified cost targets from 200 production runs, with a hard ceiling that terminates the run, and capped budget escalation per user per day so prompt injection can't drive cost up.",
+      "Codified cost targets from 200 production runs, with a hard ceiling that terminates the run, and capped budget escalation per user per day so prompt injection can't drive cost up. That cap's counter is per process today and moves to shared state before the production flip.",
       "Rebuilt the system prompt as three cache-breakpointed blocks led by a ~6,200-token base identical for every user, and warmed the top three intents every four minutes, inside the five-minute cache TTL.",
     ],
     outcome:

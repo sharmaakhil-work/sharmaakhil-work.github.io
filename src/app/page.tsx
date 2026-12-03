@@ -168,7 +168,7 @@ export default function Home() {
             </h2>
             <p className="mt-6 max-w-[55ch] text-lg leading-relaxed text-muted">
               I&apos;m looking for senior and staff backend roles on AI platform, LLM infrastructure or AI
-              product teams, in India or remote.
+              product teams. Based in Bengaluru, open to roles across India or remote.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <a
