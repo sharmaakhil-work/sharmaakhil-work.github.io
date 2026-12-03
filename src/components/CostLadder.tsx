@@ -40,6 +40,10 @@ export function CostLadder() {
   return (
     <figure className="w-full rounded-[10px] border border-line bg-surface p-5 md:p-6">
       <p className="text-sm font-medium text-fg">Cost per agent run, 200 production runs</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">
+        Each run is one AI agent working through one user&apos;s request. I set a hard limit, so a runaway run
+        can&apos;t cost more than 80 cents.
+      </p>
 
       <svg
         viewBox={`0 0 ${W} ${H}`}

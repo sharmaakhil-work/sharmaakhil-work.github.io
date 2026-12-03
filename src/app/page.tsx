@@ -164,11 +164,11 @@ export default function Home() {
         <section id="contact" className="border-t border-line">
           <Reveal className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
             <h2 className="max-w-[18ch] text-4xl font-semibold leading-[1.08] tracking-tighter md:text-6xl">
-              Hiring for backend depth? Let&apos;s talk.
+              Building LLM systems that have to be correct? Let&apos;s talk.
             </h2>
             <p className="mt-6 max-w-[55ch] text-lg leading-relaxed text-muted">
-              I&apos;m looking for senior and staff backend roles in India or remote, ideally on billing,
-              payments, data infrastructure or platform teams.
+              I&apos;m looking for senior and staff backend roles on AI platform, LLM infrastructure or AI
+              product teams, in India or remote.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <a
