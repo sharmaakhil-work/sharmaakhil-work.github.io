@@ -22,12 +22,12 @@ export function Hero() {
           {...item(1)}
           className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tighter md:text-5xl lg:text-6xl"
         >
-          AI product features, built like billing systems.
+          Production LLM systems, built like billing systems.
         </motion.h1>
         <motion.p {...item(2)} className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted">
-          Seven years in backend. At Smartlead I build features for an in-app AI agent and its workflow
-          builder: when it hands off to a person, how it repairs its own broken builds, and the billing
-          underneath that has to charge exactly once.
+          Seven years in backend, now shipping AI to production with measured limits on cost and risk.
+          Most recent: a support assistant I built cut the tickets reaching our support team from about
+          800 a day to 180.
         </motion.p>
         <motion.div {...item(3)} className="mt-9 flex flex-wrap gap-3">
           <a

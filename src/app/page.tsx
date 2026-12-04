@@ -46,7 +46,7 @@ export default function Home() {
 
         {/* Impact: four real numbers from production, plain layout, no cards */}
         <section aria-label="Impact" className="border-y border-line">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-y-10 px-5 py-14 sm:grid-cols-3 md:px-8 lg:gap-x-10">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-y-10 px-5 py-14 sm:grid-cols-2 md:px-8 lg:grid-cols-4 lg:gap-x-10">
             {impact.map((m, i) => (
               <Reveal key={m.value} delay={i * 0.06}>
                 <p className="whitespace-nowrap font-mono text-4xl font-medium tracking-tight tabular-nums lg:text-[2.6rem]">{m.value}</p>
