@@ -76,7 +76,7 @@ export default function Home() {
                 Open source, built to be read. Each README explains the design decisions.
               </p>
             </Reveal>
-            <div className="mt-12 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+            <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
               {projects.map((p, i) => (
                 <Reveal key={p.name} delay={i * 0.08}>
                   <a

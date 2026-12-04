@@ -4,7 +4,7 @@
 
 export const person = {
   name: "Akhil Sharma",
-  role: "Senior Backend Engineer",
+  role: "Backend Engineer",
   focus: "LLM systems",
   email: "sharmaakhil.work@gmail.com",
   linkedin: "https://www.linkedin.com/in/akhilsharma-work",
@@ -163,7 +163,7 @@ export const caseStudies: CaseStudy[] = [
       "Replaced it with a token bucket running as one atomic Lua script in Redis, shared by every pod of both services.",
       "No release step, so a crashed or OOM-killed pod can't leak capacity. Backwards clock jumps are clamped so the bucket never refills from the future, and denials are jittered so rejected callers don't retry in lockstep.",
       "Added an acquired-vs-completed gauge pair, so any code path that bypasses the limiter shows up as a diverging metric instead of a vendor ban.",
-      "It fails open if Redis is down. That is a deliberate availability call, and the conditions for flipping it are written into the design notes.",
+      "It fails open if Redis is down, which means the vendor cap is not enforced for as long as the outage lasts. I chose availability over the cap on purpose and wrote down the conditions that would flip it to fail closed.",
     ],
     outcome: "The 4.6× breach is closed: while Redis is up, the cap holds by construction rather than by traffic luck. If Redis goes down the limiter fails open, which is the trade-off I chose and wrote down.",
     tags: ["Redis", "Lua", "Rate limiting", "Observability"],
@@ -226,11 +226,11 @@ RETURNING id;
   {
     id: "engagedly",
     group: "Backend correctness",
-    short: "5.5 years at Engagedly",
-    title: "Five and a half years of shipping at Engagedly",
+    short: "5+ years at Engagedly",
+    title: "Five years of shipping at Engagedly",
     company: "Engagedly",
     plain:
-      "Before my recent roles, I spent five and a half years building HR and learning software, from video streaming to payroll-system integrations.",
+      "Before my recent roles, I spent more than five years building HR and learning software, from video streaming to payroll-system integrations.",
     problem:
       "A growing HR and performance platform needed reliable video for learners, jobs that ran correctly across time zones, and integrations with the HR systems customers already used.",
     approach: [

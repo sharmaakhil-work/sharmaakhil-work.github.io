@@ -7,11 +7,11 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sharmaakhil-work.github.io"),
-  title: "Akhil Sharma | Senior Backend Engineer, LLM Systems",
+  title: "Akhil Sharma | Backend & LLM Systems Engineer",
   description:
-    "Senior backend engineer, 7 years. Agents, retrieval, evals and LLM cost engineering in production, plus billing-grade correctness. Case studies from production.",
+    "Backend engineer, 7 years. Agents, retrieval, evals and LLM cost engineering in production, plus billing-grade correctness. Case studies from production.",
   openGraph: {
-    title: "Akhil Sharma | Senior Backend Engineer, LLM Systems",
+    title: "Akhil Sharma | Backend & LLM Systems Engineer",
     description: "Production LLM systems, built like billing systems. Case studies from production.",
     type: "website",
   },
