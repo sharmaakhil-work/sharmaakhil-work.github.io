@@ -117,17 +117,17 @@ export const caseStudies: CaseStudy[] = [
     title: "Agents that query production without being trusted to",
     company: "Smartlead.ai",
     plain:
-      "Ops and finance staff ask an AI assistant questions about live company data. It can't see private data or change anything, no matter what it is told.",
+      "Ops and finance staff ask an AI assistant questions about live company data. Whatever it is told, it cannot change anything.",
     problem:
       "An internal copilot answers questions over two production Postgres warehouses that also hold PII, auth tables, audit trails and secrets. Prompt instructions are not a security boundary.",
     approach: [
-      "Made the database enforce it: a SELECT-only role inside BEGIN READ ONLY with a 5-second statement timeout, a table allowlist by prefix, and an explicit denylist on top (covering the copilot's own chat history, so it can't read other users' conversations).",
+      "Made the database enforce what matters most: a role that can only read, inside a read-only transaction (BEGIN READ ONLY), with a 5-second statement timeout. On top of that, an application-level table allowlist by prefix and an explicit denylist, including the copilot's own chat history so it can't surface other users' conversations.",
       "Routed common questions to the dashboard's own API endpoints, carrying the user's session, so answers match the UI exactly and inherit that user's permissions.",
       "Resolved every tool call to an operation id checked against a code-owned risk registry with required validators. A CI script reconciles the rules against the registry, and tools a user isn't eligible for are removed before the model ever sees them.",
       "Built post-generation guards for two real failure modes (numbers that don't match job results, and claimed actions with no successful tool call) as staged rollouts: off, shadow, refuse, rewrite, with a written promotion bar of under 2% false positives over seven days in shadow.",
     ],
     outcome:
-      "Safety comes from database roles, validators and staged guards, not from the prompt. The mutation guard's patterns each map to one of eight real production incidents.",
+      "Writes are impossible by construction: a read-only role, and no tool that can write. The table filter is a second line of defence, not a guarantee, and I treat it that way. The mutation guard's patterns each map to one of eight real production incidents.",
     tags: ["Agents", "Text-to-SQL", "Postgres", "Guardrails", "Evals"],
   },
   {
@@ -137,17 +137,17 @@ export const caseStudies: CaseStudy[] = [
     title: "One AI engineering platform for six departments",
     company: "Smartlead.ai",
     plain:
-      "Every team was using AI coding tools differently. I built one shared toolkit for six departments, with safety rails built in.",
+      "Every team was using AI coding tools differently. I built one shared toolkit for six departments, then reviewed it to see which of its safety rules were actually enforced.",
     problem:
       "AI tooling across the company was unstandardised, agents had no grounding in our codebases, and hand-written tool definitions could quietly drift from the real API.",
     approach: [
       "Built an internal Claude Code plugin marketplace: six department bundles (base, engineering, operations, support, product, marketing), each with agents, skills and commands, plus per-repo context files so agents understand the code they touch.",
       "Generated the agents' tool definitions from the Swagger document instead of writing them by hand, so the API and what agents can call cannot drift apart.",
-      "Added pre-tool-use hooks that block any agent query on ten large partitioned tables unless it filters on the partition key, plus blanket blocks on writes, SELECT * and credential leakage.",
+      "Wrote pre-tool-use hooks to block agent queries on ten large partitioned tables that skip the partition key, plus writes, SELECT * and credential leakage. A later review of my own platform found the partition-key hook wasn't wired to the path the busiest plugin uses, so as of that review it had never fired in production.",
       "Made three agents first-class CI steps (nightly failure triage, a flake fixer, a PR reviewer), each with narrowed credentials and hard limits: the fixer may push only after three consecutive passing runs, and only as a draft PR.",
     ],
     outcome:
-      "Six department bundles shipped on one standard, with the dangerous cases (full-table scans, writes, drift, ambient repo access) blocked mechanically rather than by instructions.",
+      "Six department bundles on one standard, tool definitions that cannot drift from the API, and CI agents with narrowed credentials. The same review measured about 1 enforced control for every 90 written rules, which tells me where the next round of work goes: turning instructions into enforcement.",
     tags: ["Claude Code", "Agents", "MCP", "Guardrails", "CI"],
   },
   {
