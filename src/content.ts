@@ -389,7 +389,7 @@ export const experience = [
     company: "GoHighLevel",
     role: "Software Development Engineer 3",
     period: "Apr 2025 - Nov 2025",
-    note: "Owned the payments data layer in a small team. Wrote the query standards the team used, set the review bar on payments queries, wrote design documents the team debated and adopted, mentored engineers, and cut response times on critical endpoints by up to 40%. I joined for backend payments work and payment integrations, and left when the roadmap became a UI revamp that was about 90% frontend.",
+    note: "Owned the payments data layer in a small team. Wrote the query standards the team used, set the review bar on payments queries, wrote design documents the team debated and adopted, mentored engineers, and cut response times on critical endpoints by up to 40%. During the UI revamp I built an MCP server that let developers migrate screens from the old component library to the new one from inside Cursor. I joined for backend payments work and payment integrations, and left when the roadmap became a UI revamp that was about 90% frontend.",
   },
   {
     company: "Engagedly",
