@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Backend engineer, 7 years. AI agent features and LLM pipelines in production, with billing-grade correctness underneath. Case studies from production.",
   openGraph: {
     title: "Akhil Sharma | Backend & LLM Systems Engineer",
-    description: "Production LLM systems, built like billing systems. Case studies from production.",
+    description: "AI product features, built like billing systems. Case studies from production.",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
