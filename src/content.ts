@@ -15,12 +15,12 @@ export const person = {
 
 export const impact = [
   {
-    value: "17% → 0",
-    label: "reviewer edit rate on AI-drafted customer emails, the evidence used to remove the human review gate",
+    value: "800 → 180",
+    label: "support tickets a day reaching the support team, after the AI assistant I built took over 89% of incoming issues",
   },
   {
-    value: "313 / 313",
-    label: "AI-drafted emails approved without an edit in one day, before the review gate was removed. One day is a small sample, but even so the true rate is at least 99% (95% confidence)",
+    value: "17% → 0",
+    label: "reviewer edit rate on AI-drafted customer emails, the evidence used to remove the human review gate",
   },
   {
     value: "$0.18",
@@ -48,6 +48,24 @@ export type CaseStudy = {
 };
 
 export const caseStudies: CaseStudy[] = [
+  {
+    id: "support",
+    group: "AI systems in production",
+    short: "Support assistant",
+    title: "A support assistant that cut daily tickets from 800 to 180",
+    company: "Smartlead.ai",
+    plain:
+      "Customers were leaving because support was slow. I built an AI assistant that now resolves most of their issues itself, so the support team only sees the ones that need a person.",
+    problem:
+      "About 800 tickets reached the support team every day, and poor support was one of the reasons customers gave for leaving. The team had no time left for the issues that actually needed them.",
+    approach: [
+      "Analysed the incoming tickets and sorted them into categories, so the work could be taken on one category at a time instead of all at once.",
+      "Built the smart assistant and extended it category by category until it covered 89% of incoming issues, with answers about 82% correct.",
+    ],
+    outcome:
+      "Tickets reaching the support team fell from about 800 a day to about 180. Customers get answers straight away, the team has time for the issues that need a person, and the complaints about poor support that were driving customers away largely stopped.",
+    tags: ["AI assistant", "Customer support", "Product outcome"],
+  },
   {
     id: "autonomy",
     group: "AI systems in production",
@@ -158,9 +176,9 @@ export const caseStudies: CaseStudy[] = [
     company: "Smartlead.ai",
     plain: "We were sending a supplier four times more requests than our contract allowed. I made that impossible.",
     problem:
-      "Two services shared one vendor quota of 3,000 requests per minute. A clock-aligned fixed window let two bursts straddle a window boundary, and traffic hit 13,897 RPM.",
+      "Our contract with the vendor allowed 3,000 requests per minute in total. Several services called its API (prospecting, sending and others), and prospecting alone called it from several places. Each call site had its own rate limit, but nothing enforced the total, so when traffic rose everywhere at once the combined rate reached 13,897 RPM.",
     approach: [
-      "Replaced it with a token bucket running as one atomic Lua script in Redis, shared by every pod of both services.",
+      "Replaced the per-call-site limits with one token bucket enforcing the 3,000 RPM total, running as a single atomic Lua script in Redis and shared by every service, call site and pod that uses the vendor API.",
       "No release step, so a crashed or OOM-killed pod can't leak capacity. Backwards clock jumps are clamped so the bucket never refills from the future, and denials are jittered so rejected callers don't retry in lockstep.",
       "Added an acquired-vs-completed gauge pair, so any code path that bypasses the limiter shows up as a diverging metric instead of a vendor ban.",
       "It fails open if Redis is down, which means the vendor cap is not enforced for as long as the outage lasts. I chose availability over the cap on purpose and wrote down the conditions that would flip it to fail closed.",
@@ -175,14 +193,14 @@ export const caseStudies: CaseStudy[] = [
     title: "Customers charged twice, caused by connection pooling",
     company: "Smartlead.ai",
     plain:
-      "Some customers were billed again for contacts they already owned. I found the cause in how database connections were shared, and removed it for good.",
+      "A large share of customers were billed again for contacts they already owned, costing the company $6,000 to $7,000 a month. I found the cause in how database connections were shared, and removed it for good.",
     problem:
       "The owned-contact exclusion staged IDs in a Postgres TEMP TABLE across 4 to 5 separate queries on a 20-connection pool with no transaction pinning. Temp tables are per-connection, so a later query could land elsewhere, throw, be swallowed, and leave the exclusion set empty.",
     approach: [
       "Proved the charges were real from production rows first: the same record re-written under three filter IDs minutes apart.",
       "Collapsed the whole flow into one statement that takes the batch as a single array parameter. One statement can't span connections, so there is no session state left to leak.",
     ],
-    outcome: "The whole failure class is gone, not just the one incident.",
+    outcome: "The $6,000 to $7,000 monthly loss stopped, and the whole failure class is gone, not just the one incident.",
     tags: ["PostgreSQL", "Connection pooling", "Incident analysis"],
     code: {
       caption: "Shape of the fix (simplified)",
@@ -272,13 +290,13 @@ export const experience = [
     company: "Smartlead.ai",
     role: "Senior Software Engineer",
     period: "Nov 2025 - Present",
-    note: "Agents, retrieval and evals in production; LLM cost engineering; the AI engineering platform for six departments; billing correctness on a platform sending about 50 million emails a day.",
+    note: "A customer support assistant that cut daily tickets from about 800 to 180; agents, retrieval and evals in production; LLM cost engineering; the AI engineering platform for six departments; billing correctness on a platform sending about 50 million emails a day.",
   },
   {
     company: "GoHighLevel",
     role: "Software Development Engineer 3",
     period: "Apr 2025 - Nov 2025",
-    note: "Owned the payments data layer in a small team. Wrote the query standards the team used, set the review bar on payments queries, and cut response times on critical endpoints by up to 40%.",
+    note: "Owned the payments data layer in a small team. Wrote the query standards the team used, set the review bar on payments queries, wrote design documents the team debated and adopted, mentored engineers, and cut response times on critical endpoints by up to 40%.",
   },
   {
     company: "Engagedly",

@@ -27,8 +27,8 @@ export function Hero() {
         </motion.h1>
         <motion.p {...item(2)} className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted">
           Seven years in backend, now shipping AI to production with hard limits on cost and risk. Most
-          recent: I cut the reviewer edit rate on AI-drafted customer emails from 17% to zero, which
-          was the evidence for removing the human approval step.
+          recent: a support assistant I built cut the tickets reaching our support team from about
+          800 a day to 180.
         </motion.p>
         <motion.div {...item(3)} className="mt-9 flex flex-wrap gap-3">
           <a

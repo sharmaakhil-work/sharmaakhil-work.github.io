@@ -304,7 +304,7 @@ export function TokenBucket() {
         className="mt-2 w-full accent-[var(--accent)]"
       />
       <figcaption className="mt-4 text-sm leading-relaxed text-muted">
-        A simulation of the algorithm described above: two services, one shared 3,000 RPM budget.
+        A simulation of the algorithm described above, with two callers sharing one 3,000 RPM budget.
       </figcaption>
     </figure>
   );
