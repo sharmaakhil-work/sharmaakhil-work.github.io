@@ -12,7 +12,7 @@ export function CaseStudies() {
   const study = caseStudies.find((c) => c.id === active)!;
 
   const counts = groups.map(
-    (g) => `${caseStudies.filter((c) => c.group === g).length} on ${g === "Backend correctness" ? "backend correctness" : "AI systems"}`,
+    (g) => `${caseStudies.filter((c) => c.group === g).length} on ${g.toLowerCase()}`,
   );
 
   return (
@@ -24,7 +24,7 @@ export function CaseStudies() {
         role="tablist"
         aria-label="Case studies"
         aria-orientation="vertical"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:sticky md:top-24 md:mx-0 md:flex-col md:gap-1 md:self-start md:overflow-visible md:px-0"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-col md:gap-1 md:self-start md:overflow-visible md:px-0"
       >
         {groups.map((g) => (
           <div key={g} className="contents md:block md:pb-5 md:last:pb-0">
@@ -52,7 +52,12 @@ export function CaseStudies() {
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       />
                     )}
-                    <span className="relative">{c.short}</span>
+                    <span className="relative block">{c.short}</span>
+                    {c.result && (
+                      <span className="relative mt-0.5 hidden text-[13px] leading-snug text-muted md:block">
+                        {c.result}
+                      </span>
+                    )}
                   </button>
                 );
               })}

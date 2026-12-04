@@ -41,7 +41,8 @@ export const impact = [
 
 export type CaseStudy = {
   id: string;
-  group: "AI systems in production" | "Backend correctness";
+  group: "AI systems in production" | "Backend correctness" | "Earlier work";
+  result?: string; // one line shown under the tab label
   short: string;
   title: string;
   company: string;
@@ -57,6 +58,7 @@ export type CaseStudy = {
 export const caseStudies: CaseStudy[] = [
   {
     id: "support",
+    result: "800 → 180 tickets a day",
     group: "AI systems in production",
     short: "Support assistant",
     title: "A support assistant that cut daily tickets from 800 to 180",
@@ -67,6 +69,7 @@ export const caseStudies: CaseStudy[] = [
       "About 800 tickets reached the support team every day, and poor support was one of the reasons customers gave for leaving. The team had no time left for the issues that actually needed them.",
     approach: [
       "Analysed the incoming tickets and sorted them into categories, so the work could be taken on one category at a time instead of all at once.",
+      "Worked from the support team's reviews: CS reviewers score assistant conversations, and each failure they flag becomes a written rule tied to the conversation it came from.",
       "Built the smart assistant and extended it category by category until it covered 89% of incoming issues, with answers about 82% correct.",
     ],
     outcome:
@@ -75,6 +78,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "autonomy",
+    result: "Edit rate 17% → 0 over 1,707 drafts",
     group: "AI systems in production",
     short: "Auto-sending AI emails",
     title: "Letting an AI send customer email, once the data said it was safe",
@@ -86,7 +90,7 @@ export const caseStudies: CaseStudy[] = [
     approach: [
       "Measured what reviewers actually changed across 1,707 sent drafts: 17% had an edit, and 274 of the 289 edits were the same transformation (capitalising the call to action), so it moved out of the prompt and into deterministic code.",
       "Fixed greeting names for role mailboxes like info@, which reviewers had been correcting by hand, and kept moving corrections into code until the edit rate reached zero: 313 of 313 drafts approved without edits in a single day. That is one day, so I read it as \"the true rate is at least 99%\" (95% confidence), not as perfection.",
-      "Removed the gate but kept a one-hour scheduled-send floor, so a person can still cancel anything before it goes out.",
+      "Made the case to remove the gate with that data, and the ops lead who owned the outreach signed off. A one-hour scheduled-send floor stays, so a person can still cancel anything before it goes out.",
       "Caught the side effect: removing the review step also removed a tag write that suppressed a parallel campaign, causing a double send. Fixed by tagging at both draft and send time.",
     ],
     outcome: "Reviewer edit rate fell from 17% to zero, and the outreach now runs without a manual approval step.",
@@ -94,12 +98,13 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "handoff",
+    result: "Every handoff is a counted tool call",
     group: "AI systems in production",
     short: "AI agent handoff",
     title: "Knowing when an AI agent should hand off to a person",
     company: "Smartlead.ai",
     plain: "Smartlead's in-app AI agent answers users' questions and acts for them. I built the part that decides when it should stop and hand the user to a human, and makes sure that handoff really happens.",
-    problem: "Escalation was left to the model's prose. It could say it had contacted support when it hadn't, offer follow-ups it couldn't perform, or fire the same ticket event twice, and nobody could see how often it gave up.",
+    problem: "Requests to talk to a person were 2.6% of 8,077 user messages, and escalation was left to the model's prose. It could say it had contacted support when it hadn't, offer follow-ups it couldn't perform, or fire the same ticket event twice, and nobody could see how often it gave up.",
     approach: [
       "Took the decision out of free text: a four-path routing rule (a cold request gets asked first, a user already stuck goes straight to a handoff) and a dedicated handoff card the model is forced to call through tool_choice when the intent matches, instead of writing a handoff in prose.",
       "Created support tickets server-side, routed by form type, with an atomic dedup on ticket-created events so retries and re-renders can't file duplicates.",
@@ -107,11 +112,12 @@ export const caseStudies: CaseStudy[] = [
       "Logged every handoff and every click on its options, so support and product can see how often, and why, the agent hands off.",
       "Earlier, moved run suspension (a run waiting for the user to confirm an action) from process memory into Redis, so any server in the cluster can resume it.",
     ],
-    outcome: "A handoff is now a tool call the system can see and count, not a sentence the model may or may not mean.",
+    outcome: "A handoff is now a tool call the system can see and count, not a sentence the model may or may not mean. A later review of 1,758 conversations used that logging: of 375 sampled escalations, 47% were the assistant failing (diagnostic loops, repeated rephrasing) rather than a user who needed a person, which set the next round of fixes.",
     tags: ["Agents", "Tool use", "Human in the loop", "Observability"],
   },
   {
     id: "cost",
+    result: "Median $0.18 a run, 200 runs measured",
     group: "AI systems in production",
     short: "LLM cost and latency",
     title: "LLM cost with a measured ceiling on every run",
@@ -137,6 +143,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "retrieval",
+    result: "58-question gate on every change",
     group: "AI systems in production",
     short: "Retrieval and evals",
     title: "Hybrid retrieval with an eval gate in CI",
@@ -155,6 +162,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "safety",
+    result: "Read-only by construction",
     group: "AI systems in production",
     short: "Agents on production data",
     title: "Agents that query production without being trusted to",
@@ -175,6 +183,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "platform",
+    result: "Six departments on one toolkit",
     group: "AI systems in production",
     short: "AI engineering platform",
     title: "One AI engineering platform for six departments",
@@ -195,6 +204,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "selfheal",
+    result: "Every build runs once before it is saved",
     group: "AI systems in production",
     short: "Self-healing workflows",
     title: "Workflow builds that test and repair themselves",
@@ -207,11 +217,12 @@ export const caseStudies: CaseStudy[] = [
       "Wired a staged repair loop into the builder: fix the failing transformations (up to three tries), regenerate the workflow structure once if that fails, then fix the regenerated version (up to three tries), streaming progress to the user.",
       "Also built the event triggers workflows start from (email sent, opened, clicked, bounced, campaign status changed, manual step reached) and the template catalogue users begin with.",
     ],
-    outcome: "Every generated workflow is executed once before it is saved, so a broken transformation is caught and repaired at build time instead of on a customer's first run.",
+    outcome: "Every generated workflow runs once before it is saved, so a transformation that throws, or a step whose output doesn't fit the next one, is caught and repaired at build time instead of on a customer's first run. The mocks only match each tool's schema, so this catches crashes and broken data shapes, not wrong business logic, and I don't have a repair success rate to publish.",
     tags: ["Agents", "LLM code generation", "Testing", "Workflows"],
   },
   {
     id: "batch",
+    result: "Pays only for campaigns that changed",
     group: "AI systems in production",
     short: "LLM batch pipeline",
     title: "An LLM classification pipeline on the Batch API",
@@ -222,13 +233,15 @@ export const caseStudies: CaseStudy[] = [
       "Built two pipelines in one service: a weekly classifier that labels campaigns against four taxonomies with Claude Haiku, with a confidence score, and a daily job that builds a profile for each lead from reply behaviour, deliverability and those labels.",
       "Sent classification through the Batch API, which the provider prices at half, and partitioned batches so none exceeds the 256 MB size limit, the limit that binds first.",
       "Hashed each campaign's subject and body and skipped unchanged campaigns, so a re-run only pays for what changed.",
-      "Gave each pipeline its own Postgres advisory lock, so the two run side by side and neither ever overlaps with itself.",
+      "Gave each pipeline its own Postgres advisory lock, held on one dedicated connection for the whole run, so the two run side by side and neither ever overlaps with itself.",
+      "Recorded token use and dollar cost on every run, so what a re-run costs is visible rather than guessed.",
     ],
-    outcome: "Campaign labels and lead profiles rebuild on schedule, at the batch price, paying only for campaigns that changed.",
+    outcome: "Campaign labels and lead profiles rebuild on schedule at half the standard price, and a re-run pays only for campaigns that changed.",
     tags: ["Anthropic Batch API", "Claude Haiku", "PostgreSQL", "Pipelines"],
   },
   {
     id: "titles",
+    result: "Equivalent titles, exact match first",
     group: "AI systems in production",
     short: "Semantic title search",
     title: "Job-title search that understands equivalent roles",
@@ -246,16 +259,17 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "ratelimit",
+    result: "~2,000 req/s brought under one cap",
     group: "Backend correctness",
     short: "Cluster-wide rate limiting",
     title: "Capping a vendor API across every pod",
     company: "Smartlead.ai",
     plain: "Our servers were calling a data vendor's API far faster than our agreement allowed. I put one shared cap in front of every call.",
-    problem: "Phone enrichment fanned out batches of requests in parallel with no throttle, and the only limiter covered one code path inside one process. Across all pods, traffic reached about 2,000 requests a second against an agreed cap of 10,000 a minute, and it was destabilising the vendor's service.",
+    problem: "Phone enrichment fanned out batches of requests in parallel with no throttle, and the only limiter covered one code path inside one process. Across all pods, traffic reached about 2,000 requests a second against an agreed cap of 10,000 a minute, and it was destabilising the vendor's service during US business hours, the service our phone enrichment depends on.",
     approach: [
       "Wrapped every call site (mobile finder, email finder, email verifier) in one Redis-backed limiter shared by the whole cluster, with a per-second burst ceiling and a per-minute hard cap set below the agreed limit.",
       "Added a shaping queue and a drainer worker, so background jobs wait their turn for capacity instead of failing and retrying.",
-      "Made the Redis-down behaviour an explicit setting (fail open by default) and every limit tunable without a redeploy.",
+      "Chose to fail open if Redis is down, because failing closed would halt all enrichment. The exposure is real: for as long as Redis is down, calls run unthrottled, back toward the roughly 120,000 a minute we saw before, against 10,000 allowed. Every limit is tunable without a redeploy.",
       "When a burst at a window boundary later reached 13,897 requests in a rolling minute, a teammate replaced my fixed windows with a token bucket that bounds any rolling minute by construction. The lesson I took: a fixed window caps each clock minute, not every 60 seconds.",
     ],
     outcome: "Every call to the vendor goes through one cluster-wide cap, and background enrichment waits for capacity instead of overrunning it.",
@@ -263,6 +277,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "pooling",
+    result: "$6–7K a month stopped",
     group: "Backend correctness",
     short: "Double-charge bug",
     title: "Customers charged twice, caused by connection pooling",
@@ -290,9 +305,10 @@ WHERE user_id = $1
   },
   {
     id: "billing",
+    result: "Charged once, even when workers crash",
     group: "Backend correctness",
-    short: "Exactly-once billing",
-    title: "Exactly-once billing under concurrent retries",
+    short: "Exactly-once charging",
+    title: "Charging customers exactly once under concurrent retries",
     company: "Smartlead.ai",
     plain:
       "When a lookup is paid for, customers must be charged exactly once, even if servers crash halfway. I designed the pipeline so anything else is impossible.",
@@ -305,7 +321,7 @@ WHERE user_id = $1
       "Made every ambiguous error on crash-resume fail in the direction that costs us money, never the customer.",
     ],
     outcome:
-      "Double charges and charge-without-delivery are both structurally impossible. Production volume is still small, so this is a correctness guarantee, not a scale claim.",
+      "Customers are charged exactly once and never receive numbers they haven't paid for. The trade-off is on our side: if the same lead is in two jobs running at once, both workers can call the vendor before one wins, so we can pay the vendor twice for a lookup we charge once. Production volume is still small, so this is a correctness guarantee, not a scale claim.",
     tags: ["PostgreSQL", "Idempotency", "Queues", "TypeScript"],
     code: {
       caption: "Shape of the winner election (simplified)",
@@ -319,7 +335,8 @@ RETURNING id;
   },
   {
     id: "engagedly",
-    group: "Backend correctness",
+    result: "Streaming, scheduling, HRIS integrations",
+    group: "Earlier work",
     short: "5+ years at Engagedly",
     title: "Five years of shipping at Engagedly",
     company: "Engagedly",
@@ -334,7 +351,7 @@ RETURNING id;
       "Moved the content library from relational tables to MongoDB documents in a Rails 7 service.",
     ],
     outcome:
-      "Streaming latency down 45% and learner participation up 25%; job failures down 48%; 100+ integrations with zero downtime and 40% less support dependency; 31.7% better content library performance.",
+      "Streaming latency down 45% and learner participation up 25%; job failures down 48%; 100+ integrations with zero downtime and 40% less support dependency; about 32% better content library performance.",
     tags: ["Node.js", "Rails", "MongoDB", "HLS", "Integrations"],
   },
 ];

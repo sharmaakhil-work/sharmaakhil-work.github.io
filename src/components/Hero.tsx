@@ -16,7 +16,7 @@ export function Hero() {
     <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 md:px-8 md:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
       <div>
         <motion.p {...item(0)} className="font-mono text-sm text-accent">
-          {person.name}, {person.role}, {person.focus}
+          {person.role}, {person.focus}
         </motion.p>
         <motion.h1
           {...item(1)}
