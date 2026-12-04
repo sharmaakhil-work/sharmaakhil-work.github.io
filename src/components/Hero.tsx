@@ -2,8 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowDownIcon, FileArrowDownIcon } from "@phosphor-icons/react";
-import { person } from "@/content";
-import { CostLadder } from "./CostLadder";
+import { person, recent } from "@/content";
 
 export function Hero() {
   const reduce = useReducedMotion();
@@ -23,12 +22,12 @@ export function Hero() {
           {...item(1)}
           className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tighter md:text-5xl lg:text-6xl"
         >
-          Production LLM systems, built like billing systems.
+          AI product features, built like billing systems.
         </motion.h1>
         <motion.p {...item(2)} className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted">
-          Seven years in backend, now shipping AI to production with hard limits on cost and risk. Most
-          recent: a support assistant I built cut the tickets reaching our support team from about
-          800 a day to 180.
+          Seven years in backend. At Smartlead I build features for an in-app AI agent and its workflow
+          builder: when it hands off to a person, how it repairs its own broken builds, and the billing
+          underneath that has to charge exactly once.
         </motion.p>
         <motion.div {...item(3)} className="mt-9 flex flex-wrap gap-3">
           <a
@@ -48,8 +47,19 @@ export function Hero() {
         </motion.div>
       </div>
 
-      <motion.div {...item(2)}>
-        <CostLadder />
+      <motion.div {...item(2)} className="rounded-[10px] border border-line bg-surface/60 p-7 md:p-8">
+        <p className="font-mono text-xs uppercase tracking-wider text-muted">Recent work at Smartlead</p>
+        <ul className="mt-5 divide-y divide-line">
+          {recent.map((r) => (
+            <li key={r.title} className="py-4 first:pt-0 last:pb-0">
+              <p className="font-medium">{r.title}</p>
+              <p className="mt-1 text-[15px] leading-relaxed text-muted">{r.line}</p>
+            </li>
+          ))}
+        </ul>
+        <a href="#work" className="mt-6 inline-block font-mono text-sm text-accent hover:underline">
+          Read the case studies
+        </a>
       </motion.div>
     </section>
   );

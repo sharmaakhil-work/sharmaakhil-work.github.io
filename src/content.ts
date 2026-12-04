@@ -1,4 +1,5 @@
 // Every claim on the site lives here. Each one traces to ~/job-agent/profile/bank/*.txt
+// and, for Smartlead work, to the user's own git commits (authorship audit 2026-12-04).
 // and respects its markers: [DESIGN-ONLY] work is framed as a guarantee, never as scale,
 // and [NOT SHIPPED] work is not presented as shipped. Do not add numbers that aren't there.
 
@@ -13,22 +14,25 @@ export const person = {
   notice: "Notice period: 30 days, can be shortened to 15",
 };
 
+export const recent = [
+  { title: "AI agent handoff", line: "The agent hands users to a person through a tool call it is forced to make, not a sentence it may not mean." },
+  { title: "Self-healing workflow builds", line: "AI-built workflows are dry-run against mock APIs and repaired before anyone runs them." },
+  { title: "LLM batch pipeline", line: "Weekly Claude Haiku classification at batch prices, skipping campaigns that haven't changed." },
+  { title: "Exactly-once billing", line: "Phone enrichment charges each lead once, even when workers crash or race." },
+];
+
 export const impact = [
   {
-    value: "800 → 180",
-    label: "support tickets a day reaching the support team, after the AI assistant I built took over 89% of incoming issues",
+    value: "$6–7K",
+    label: "a month in repeat customer charges, stopped by collapsing a five-query flow into one statement",
   },
   {
-    value: "17% → 0",
-    label: "reviewer edit rate on AI-drafted customer emails, the evidence used to remove the human review gate",
+    value: "2,000/s",
+    label: "requests to a vendor at peak against a 10,000-a-minute agreement, until I put one shared cap in front of every call",
   },
   {
-    value: "$0.18",
-    label: "median cost per agent run across 200 production runs, with a hard stop at $0.80",
-  },
-  {
-    value: "13.9k → 3k",
-    label: "requests per minute: a 4.6× vendor-cap breach closed with a shared Redis token bucket",
+    value: "7 years",
+    label: "building backend systems in production; the last year shipping AI agent features and LLM pipelines",
   },
 ];
 
@@ -49,142 +53,90 @@ export type CaseStudy = {
 
 export const caseStudies: CaseStudy[] = [
   {
-    id: "support",
+    id: "handoff",
     group: "AI systems in production",
-    short: "Support assistant",
-    title: "A support assistant that cut daily tickets from 800 to 180",
+    short: "AI agent handoff",
+    title: "Knowing when an AI agent should hand off to a person",
     company: "Smartlead.ai",
-    plain:
-      "Customers were leaving because support was slow. I built an AI assistant that now resolves most of their issues itself, so the support team only sees the ones that need a person.",
-    problem:
-      "About 800 tickets reached the support team every day, and poor support was one of the reasons customers gave for leaving. The team had no time left for the issues that actually needed them.",
+    plain: "Smartlead's in-app AI agent answers users' questions and acts for them. I built the part that decides when it should stop and hand the user to a human, and makes sure that handoff really happens.",
+    problem: "Escalation was left to the model's prose. It could say it had contacted support when it hadn't, offer follow-ups it couldn't perform, or fire the same ticket event twice, and nobody could see how often it gave up.",
     approach: [
-      "Analysed the incoming tickets and sorted them into categories, so the work could be taken on one category at a time instead of all at once.",
-      "Built the smart assistant and extended it category by category until it covered 89% of incoming issues, with answers about 82% correct.",
+      "Took the decision out of free text: a four-path routing rule (a cold request gets asked first, a user already stuck goes straight to a handoff) and a dedicated handoff card the model is forced to call through tool_choice when the intent matches, instead of writing a handoff in prose.",
+      "Created support tickets server-side, routed by form type, with an atomic dedup on ticket-created events so retries and re-renders can't file duplicates.",
+      "Added guards for the failure modes testing turned up: the model claiming it had escalated when it hadn't, internal context leaking into the handoff text, and follow-up suggestions for actions it couldn't take.",
+      "Logged every handoff and every click on its options, so support and product can see how often, and why, the agent hands off.",
+      "Earlier, moved run suspension (a run waiting for the user to confirm an action) from process memory into Redis, so any server in the cluster can resume it.",
     ],
-    outcome:
-      "Tickets reaching the support team fell from about 800 a day to about 180. Customers get answers straight away, the team has time for the issues that need a person, and the complaints about poor support that were driving customers away largely stopped.",
-    tags: ["AI assistant", "Customer support", "Product outcome"],
+    outcome: "A handoff is now a tool call the system can see and count, not a sentence the model may or may not mean.",
+    tags: ["Agents", "Tool use", "Human in the loop", "Observability"],
   },
   {
-    id: "autonomy",
+    id: "selfheal",
     group: "AI systems in production",
-    short: "Auto-sending AI emails",
-    title: "Letting an AI send customer email, once the data said it was safe",
+    short: "Self-healing workflows",
+    title: "Workflow builds that test and repair themselves",
     company: "Smartlead.ai",
-    plain:
-      "An AI drafts emails to customers at risk of churning. I made the drafts good enough that reviewers stopped editing them, then proved it before letting it send.",
-    problem:
-      "A nightly pipeline turned churn predictions into personalised outreach, but every draft waited for a human. Removing that gate is a real risk decision, so it needed evidence, not optimism.",
+    plain: "Users describe an automation in plain English and an AI builds the workflow. I made the builder run what it built and fix its own mistakes before the user ever runs it.",
+    problem: "A generated workflow could look right and still fail on its first real run: a data transformation that throws, or a step whose output doesn't match what the next step expects. Users were the ones finding those failures.",
     approach: [
-      "Measured what reviewers actually changed: 274 of 289 edits across a release series were the same transformation, so it moved out of the prompt and into deterministic code.",
-      "Kept moving corrections into code until the edit rate reached zero: 313 of 313 drafts approved without edits in a single day. That is one day, so I read it as \"the true rate is at least 99%\" (95% confidence), not as perfection.",
-      "Removed the gate but kept a one-hour scheduled-send floor, so a person can still cancel anything before it goes out.",
-      "Caught the side effect: removing the review step also removed a tag write that suppressed a parallel campaign, causing a double send. Fixed by tagging at both draft and send time.",
+      "Built a dry-run executor that runs the whole workflow at build time against mock API responses generated from each tool's output schema, and captures any failure with its step, transformation and schema.",
+      "Built an error analyzer that separates fixable from unfixable failures and writes targeted fix instructions for the model.",
+      "Wired a staged repair loop into the builder: fix the failing transformations (up to three tries), regenerate the workflow structure once if that fails, then fix the regenerated version (up to three tries), streaming progress to the user.",
+      "Also built the event triggers workflows start from (email sent, opened, clicked, bounced, campaign status changed, manual step reached) and the template catalogue users begin with.",
     ],
-    outcome: "Reviewer edit rate fell from 17% to zero, and the outreach now runs without a manual approval step.",
-    tags: ["LLM pipelines", "Structured output", "Human in the loop"],
+    outcome: "Every generated workflow is executed once before it is saved, so a broken transformation is caught and repaired at build time instead of on a customer's first run.",
+    tags: ["Agents", "LLM code generation", "Testing", "Workflows"],
   },
   {
-    id: "cost",
+    id: "batch",
     group: "AI systems in production",
-    short: "LLM cost and latency",
-    title: "LLM cost with a hard stop on every run",
+    short: "LLM batch pipeline",
+    title: "An LLM classification pipeline on the Batch API",
     company: "Smartlead.ai",
-    plain:
-      "AI calls cost money. I measured what each run really costs, put a hard stop on every run, and sent bulk jobs down the cheaper slow lane only where waiting a day was acceptable.",
-    problem:
-      "Agent runs had no cost ceiling, and backfills across 250,000 campaigns had to be affordable without slowing the jobs that run every few minutes.",
+    plain: "Every campaign on the platform gets labelled by an AI (what it offers, who it targets) so leads can be profiled. I built the pipeline that does it on a schedule, at batch prices, without paying twice for the same work.",
+    problem: "Re-classifying every campaign on every run is slow and wasteful when most campaigns haven't changed, and the provider's batch API has hard size limits.",
     approach: [
-      "Routed by how fresh the answer has to be, not by price: the recurring path is hard-blocked from the batch API because its window can't absorb a 24-hour turnaround, and only backfills go to batch. The half price is the provider's; my part was deciding which work can wait a day. Batches are capped at 25,000 requests, because at about 9 KB a request the 256 MB size limit binds before the request cap.",
-      "Set cost targets from 200 production runs (median $0.18, p95 $0.54) with a hard $0.80 ceiling that terminates the run.",
-      "Designed a per-user daily cap on budget escalation, so prompt injection can't drive cost up. It isn't switched on in production yet: its counter is per process and has to move to shared state first.",
-      "Rebuilt the system prompt so a ~6,200-token base is identical for every user and can be cached, and warm the top three intents every four minutes, inside the five-minute cache lifetime, against cold runs of 39 to 45 seconds. I didn't record latency after the change, so I don't claim an improvement.",
+      "Built two pipelines in one service: a weekly classifier that labels campaigns against four taxonomies with Claude Haiku, with a confidence score, and a daily job that builds a profile for each lead from reply behaviour, deliverability and those labels.",
+      "Sent classification through the Batch API, which the provider prices at half, and partitioned batches so none exceeds the 256 MB size limit, the limit that binds first.",
+      "Hashed each campaign's subject and body and skipped unchanged campaigns, so a re-run only pays for what changed.",
+      "Gave each pipeline its own Postgres advisory lock, so the two run side by side and neither ever overlaps with itself.",
     ],
-    outcome:
-      "Every agent run has a measured cost profile and a hard stop, and the jobs that need fresh answers never wait on a 24-hour batch.",
-    tags: ["Anthropic API", "Batch API", "Prompt caching", "Cost limits"],
-    table: {
-      caption: "Cost per agent run, from 200 production runs",
-      head: ["Median", "p90", "p95", "Max seen", "Hard stop"],
-      rows: [["$0.18", "$0.44", "$0.54", "$0.71", "$0.80"]],
-    },
+    outcome: "Campaign labels and lead profiles rebuild on schedule, at the batch price, paying only for campaigns that changed.",
+    tags: ["Anthropic Batch API", "Claude Haiku", "PostgreSQL", "Pipelines"],
   },
   {
-    id: "retrieval",
+    id: "titles",
     group: "AI systems in production",
-    short: "Retrieval and evals",
-    title: "Hybrid retrieval with an eval gate in CI",
+    short: "Semantic title search",
+    title: "Job-title search that understands equivalent roles",
     company: "Smartlead.ai",
-    plain:
-      "The AI looks up the right reference material before answering. I measured how often it finds it, improved that, and made it impossible to ship a version that finds it less often.",
-    problem:
-      "Retrieval quality was being tuned by feel, and an eval that fails the same way for a quality drop and for its own crash quietly stops protecting anything.",
+    plain: "People searching for leads type job titles like \"CTO\". I made the search also find equivalent titles, like \"Chief Technology Officer\", without burying the exact match.",
+    problem: "Exact-match title filters miss the many ways people write the same role, but naive expansion floods results with loosely related titles and pushes the exact match down.",
     approach: [
-      "Combined meaning-based (vector) search with keyword search, merged the two rankings (reciprocal rank fusion), then had an LLM re-rank the combined list. If the re-ranker fails, the original order is kept, so no result is ever silently dropped.",
-      "Recorded every tuning change against a golden set: how often the right document is found, how often it makes it into the prompt, and how high it ranks, per coverage class. The golden set is small, so I treat single-query moves as noise and the regression gate as the real product.",
-      "Gated CI on the harness with distinct exit codes: 1 for a quality regression, 2 for infrastructure failure, so a crashed run can never pass for a clean one.",
+      "Expanded include and exclude title filters with the nearest neighbours of each title in embedding space, computed live with bounded, parallel embedding calls.",
+      "Scored expansions with a hybrid, acronym-aware score, so \"CTO\" and \"Chief Technology Officer\" match even where their embeddings disagree.",
+      "Kept the user's exact title as the top result, matching original titles fuzzily and expansions exactly, so recall for the original query never drops.",
+      "Capped expansions per title and in total behind configuration, so the feature can be tuned in production without a deploy.",
     ],
-    outcome: "Every change to how the AI finds information is now measured before it ships, and a change that makes it worse cannot be merged.",
-    tags: ["RAG", "pgvector", "Reranking", "Evals", "CI"],
-  },
-  {
-    id: "safety",
-    group: "AI systems in production",
-    short: "Agents on production data",
-    title: "Agents that query production without being trusted to",
-    company: "Smartlead.ai",
-    plain:
-      "Ops and finance staff ask an AI assistant questions about live company data. Whatever it is told, it cannot change anything.",
-    problem:
-      "An internal copilot answers questions over two production Postgres warehouses that also hold PII, auth tables, audit trails and secrets. Prompt instructions are not a security boundary.",
-    approach: [
-      "Made the database enforce what matters most: a role that can only read, inside a read-only transaction (BEGIN READ ONLY), with a 5-second statement timeout. On top of that, an application-level table allowlist by prefix and an explicit denylist, including the copilot's own chat history so it can't surface other users' conversations.",
-      "Routed common questions to the dashboard's own API endpoints, carrying the user's session, so answers match the UI exactly and inherit that user's permissions.",
-      "Resolved every tool call to an operation id checked against a code-owned risk registry with required validators. A CI script reconciles the rules against the registry, and tools a user isn't eligible for are removed before the model ever sees them.",
-      "Built post-generation guards for two real failure modes (numbers that don't match job results, and claimed actions with no successful tool call) as staged rollouts: off, shadow, refuse, rewrite, with a written promotion bar of under 2% false positives over seven days in shadow.",
-    ],
-    outcome:
-      "Writes are impossible by construction: a read-only role, and no tool that can write. The table filter is a second line of defence, not a guarantee, and I treat it that way. The mutation guard's patterns each map to one of eight real production incidents.",
-    tags: ["Agents", "Text-to-SQL", "Postgres", "Guardrails", "Evals"],
-  },
-  {
-    id: "platform",
-    group: "AI systems in production",
-    short: "AI engineering platform",
-    title: "One AI engineering platform for six departments",
-    company: "Smartlead.ai",
-    plain:
-      "Every team was using AI coding tools differently. I built one shared toolkit for six departments, then reviewed it to see which of its safety rules were actually enforced.",
-    problem:
-      "AI tooling across the company was unstandardised, agents had no grounding in our codebases, and hand-written tool definitions could quietly drift from the real API.",
-    approach: [
-      "Built an internal Claude Code plugin marketplace: six department bundles (base, engineering, operations, support, product, marketing), each with agents, skills and commands, plus per-repo context files so agents understand the code they touch.",
-      "Generated the agents' tool definitions from the Swagger document instead of writing them by hand, so the API and what agents can call cannot drift apart.",
-      "Wrote pre-tool-use hooks to block agent queries on ten large partitioned tables that skip the partition key, plus writes, SELECT * and credential leakage. A later review of my own platform found the partition-key hook wasn't wired to the path the busiest plugin uses, so as of that review it had never fired in production.",
-      "Made three agents first-class CI steps (nightly failure triage, a flake fixer, a PR reviewer), each with narrowed credentials and hard limits: the fixer may push only after three consecutive passing runs, and only as a draft PR.",
-    ],
-    outcome:
-      "Six department bundles on one standard, tool definitions that cannot drift from the API, and CI agents with narrowed credentials. The same review measured about 1 enforced control for every 90 written rules, which tells me where the next round of work goes: turning instructions into enforcement.",
-    tags: ["Claude Code", "Agents", "MCP", "Guardrails", "CI"],
+    outcome: "Title search finds equivalent roles while the exact title the user typed stays on top.",
+    tags: ["Embeddings", "Search ranking", "TypeScript"],
   },
   {
     id: "ratelimit",
     group: "Backend correctness",
     short: "Cluster-wide rate limiting",
-    title: "A shared token bucket for a vendor rate cap",
+    title: "Capping a vendor API across every pod",
     company: "Smartlead.ai",
-    plain: "We were sending a supplier four times more requests than our contract allowed. I made that impossible.",
-    problem:
-      "Our contract with the vendor allowed 3,000 requests per minute in total. Several services called its API (prospecting, sending and others), and prospecting alone called it from several places. Each call site had its own rate limit, but nothing enforced the total, so when traffic rose everywhere at once the combined rate reached 13,897 RPM.",
+    plain: "Our servers were calling a data vendor's API far faster than our agreement allowed. I put one shared cap in front of every call.",
+    problem: "Phone enrichment fanned out batches of requests in parallel with no throttle, and the only limiter covered one code path inside one process. Across all pods, traffic reached about 2,000 requests a second against an agreed cap of 10,000 a minute, and it was destabilising the vendor's service.",
     approach: [
-      "Replaced the per-call-site limits with one token bucket enforcing the 3,000 RPM total, running as a single atomic Lua script in Redis and shared by every service, call site and pod that uses the vendor API.",
-      "No release step, so a crashed or OOM-killed pod can't leak capacity. Backwards clock jumps are clamped so the bucket never refills from the future, and denials are jittered so rejected callers don't retry in lockstep.",
-      "Added an acquired-vs-completed gauge pair, so any code path that bypasses the limiter shows up as a diverging metric instead of a vendor ban.",
-      "It fails open if Redis is down, which means the vendor cap is not enforced for as long as the outage lasts. I chose availability over the cap on purpose and wrote down the conditions that would flip it to fail closed.",
+      "Wrapped every call site (mobile finder, email finder, email verifier) in one Redis-backed limiter shared by the whole cluster, with a per-second burst ceiling and a per-minute hard cap set below the agreed limit.",
+      "Added a shaping queue and a drainer worker, so background jobs wait their turn for capacity instead of failing and retrying.",
+      "Made the Redis-down behaviour an explicit setting (fail open by default) and every limit tunable without a redeploy.",
+      "When a burst at a window boundary later reached 13,897 requests in a rolling minute, a teammate replaced my fixed windows with a token bucket that bounds any rolling minute by construction. The lesson I took: a fixed window caps each clock minute, not every 60 seconds.",
     ],
-    outcome: "The 4.6× breach is closed: while Redis is up, the cap holds by construction rather than by traffic luck. If Redis goes down the limiter fails open, which is the trade-off I chose and wrote down.",
-    tags: ["Redis", "Lua", "Rate limiting", "Observability"],
+    outcome: "Every call to the vendor goes through one cluster-wide cap, and background enrichment waits for capacity instead of overrunning it.",
+    tags: ["Redis", "Rate limiting", "Queues", "TypeScript"],
   },
   {
     id: "pooling",
@@ -225,12 +177,13 @@ WHERE user_id = $1
       "A batch-of-25 phone-number enrichment job could double-charge a customer, or deliver without charging, whenever a worker died mid-batch.",
     approach: [
       "Rebuilt it as a per-lead queue in Postgres: idempotent enqueue through a unique constraint, and workers claiming rows with FOR UPDATE SKIP LOCKED, so no message broker is needed.",
-      "Reserve a wallet hold before delivery. The winner of an INSERT ... ON CONFLICT DO NOTHING captures its hold and the loser refunds its own; each job's transaction ID marks whose hold is whose (a fencing token), so a losing worker can never release the winner's hold.",
+      "Reserved a wallet hold before delivering, so parallel enrichment can never deliver more than the customer has paid for. The worker that wins the delivery (an INSERT ... ON CONFLICT DO NOTHING) captures its hold, and any other worker refunds its own.",
+      "Gated enrichment on the customer's balance, falling back to email-only instead of delivering phone numbers that can't be paid for.",
       "Made every ambiguous error on crash-resume fail in the direction that costs us money, never the customer.",
     ],
     outcome:
       "Double charges and charge-without-delivery are both structurally impossible. Production volume is still small, so this is a correctness guarantee, not a scale claim.",
-    tags: ["PostgreSQL", "Sagas", "Idempotency", "Node.js"],
+    tags: ["PostgreSQL", "Idempotency", "Queues", "TypeScript"],
     code: {
       caption: "Shape of the winner election (simplified)",
       body: `INSERT INTO deliveries (lead_key, job_txn_id, hold_id)
@@ -290,7 +243,7 @@ export const experience = [
     company: "Smartlead.ai",
     role: "Senior Software Engineer",
     period: "Nov 2025 - Present",
-    note: "A customer support assistant that cut daily tickets from about 800 to 180; agents, retrieval and evals in production; LLM cost engineering; the AI engineering platform for six departments; billing correctness on a platform sending about 50 million emails a day.",
+    note: "AI agent features (human handoff, self-healing workflow builds, Smart Prospect tools), an LLM classification pipeline on the Batch API, semantic title search, and billing correctness in Smart Prospect, plus the Vue frontend for my features.",
   },
   {
     company: "GoHighLevel",
@@ -313,7 +266,7 @@ export const experience = [
 ];
 
 export const stack = [
-  { group: "AI / LLM", items: ["Anthropic API", "Agents", "MCP", "RAG", "Hybrid retrieval", "Evals", "Prompt caching"] },
+  { group: "AI / LLM", items: ["Anthropic API", "Batch API", "Agents", "Tool use", "Embeddings", "Human in the loop"] },
   { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "Ruby", "SQL"] },
   { group: "Data", items: ["PostgreSQL", "pgvector", "Redis", "MongoDB", "Elasticsearch", "Neo4j"] },
   { group: "Infrastructure", items: ["Node.js", "NestJS", "Rails", "FastAPI", "PgBouncer", "BullMQ", "Docker", "AWS", "GCP"] },

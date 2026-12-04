@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { caseStudies } from "@/content";
-import { TokenBucket } from "./TokenBucket";
 
 const groups = Array.from(new Set(caseStudies.map((c) => c.group)));
 
@@ -123,11 +122,6 @@ export function CaseStudies() {
             </figure>
           )}
 
-          {study.id === "ratelimit" && (
-            <div className="mt-8">
-              <TokenBucket />
-            </div>
-          )}
 
           {study.code && (
             <figure className="mt-8 overflow-hidden rounded-[10px] border border-line bg-surface">

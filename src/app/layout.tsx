@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://sharmaakhil-work.github.io"),
   title: "Akhil Sharma | Backend & LLM Systems Engineer",
   description:
-    "Backend engineer, 7 years. Agents, retrieval, evals and LLM cost engineering in production, plus billing-grade correctness. Case studies from production.",
+    "Backend engineer, 7 years. AI agent features and LLM pipelines in production, with billing-grade correctness underneath. Case studies from production.",
   openGraph: {
     title: "Akhil Sharma | Backend & LLM Systems Engineer",
     description: "Production LLM systems, built like billing systems. Case studies from production.",
