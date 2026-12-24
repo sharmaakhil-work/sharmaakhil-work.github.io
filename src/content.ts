@@ -411,3 +411,59 @@ export const stack = [
   { group: "Data", items: ["PostgreSQL", "pgvector", "Redis", "MongoDB", "Elasticsearch", "Neo4j"] },
   { group: "Infrastructure", items: ["Node.js", "NestJS", "Rails", "FastAPI", "PgBouncer", "BullMQ", "Docker", "AWS", "GCP"] },
 ];
+
+export type AppShot = { src: string; alt: string; w: number; h: number; label: string };
+export type AppProject = {
+  name: string;
+  tagline: string;
+  summary: string;
+  points: string[];
+  status: string;
+  stack: string[];
+  frame: "desktop" | "phone";
+  shots: AppShot[];
+};
+
+// Apps built end to end. Screenshots are from the running apps (seed and demo data).
+export const apps: AppProject[] = [
+  {
+    name: "Grove",
+    tagline: "A calm, keyboard-first task manager",
+    summary:
+      "Plan the day on a dashboard, work through tasks as a list or a kanban board, schedule them on a calendar and see how things are going in analytics.",
+    points: [
+      "Every create, edit, move and filter is a Turbo Stream, so the page never reloads.",
+      "Calendar with month and week views and drag-to-reschedule; a command palette on ⌘K.",
+      "Light and dark themes, a strict Content Security Policy, and model, request and system tests in CI.",
+    ],
+    status: "Private repository. Screenshots from the running app with seed data.",
+    stack: ["Rails 8.1", "Hotwire", "PostgreSQL", "Tailwind v4", "Chart.js"],
+    frame: "desktop",
+    shots: [
+      { src: "/apps/grove-dashboard-desktop-light.jpg", alt: "Grove dashboard: completion ring, overdue, active and scheduled counts, focus list and weekly completion chart", w: 1400, h: 1120, label: "Dashboard" },
+      { src: "/apps/grove-calendar-desktop-light.jpg", alt: "Grove calendar month view with tasks on their due dates and an unscheduled list", w: 1400, h: 735, label: "Calendar" },
+      { src: "/apps/grove-detail-desktop-light.jpg", alt: "Grove task detail with status, priority, due date, tags and subtasks", w: 1400, h: 735, label: "Task detail" },
+      { src: "/apps/grove-dashboard-desktop-dark.jpg", alt: "Grove dashboard in the deep-green dark theme", w: 1400, h: 1120, label: "Dark theme" },
+    ],
+  },
+  {
+    name: "Wedding Snaps",
+    tagline: "A QR-code disposable camera for weddings",
+    summary:
+      "Guests scan a QR card on their table and shoot a limited number of photos per event in the phone browser, with no app and no login. The photos land in the couple's Google Drive, one folder per event.",
+    points: [
+      "No photo is lost: phones queue shots in IndexedDB and retry, uploads go straight to S3 with a presigned POST, and Drive sync is asynchronous and idempotent.",
+      "Per-guest photo limits stay exact under races, using DynamoDB transactions with conditional counters, and never rely on the IP address, so a whole venue can share one Wi-Fi.",
+      "Designed for 500 guests arriving within a minute; the API only signs URLs and writes small records.",
+    ],
+    status:
+      "Built and tested locally (71 tests, plus Playwright on iPhone and Pixel profiles); not deployed yet, and the load test hasn't been run. Guest screens after the redesign, in light and dark.",
+    stack: ["TypeScript", "React", "AWS Lambda", "DynamoDB", "S3", "AWS CDK", "Google Drive API"],
+    frame: "phone",
+    shots: [
+      { src: "/apps/snaps-camera-light.jpg", alt: "Wedding Snaps guest camera screen in the light theme: couple names, live event card, shots left and a large shutter button", w: 554, h: 1200, label: "Camera" },
+      { src: "/apps/snaps-camera-dark.jpg", alt: "Wedding Snaps guest camera screen in the dark Sangeet Night theme", w: 554, h: 1200, label: "Dark theme" },
+      { src: "/apps/snaps-name-prompt.jpg", alt: "Wedding Snaps first-visit prompt asking the guest for an optional first name", w: 537, h: 1200, label: "First visit" },
+    ],
+  },
+];

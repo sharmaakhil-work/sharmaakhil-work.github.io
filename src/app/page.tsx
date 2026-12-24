@@ -6,8 +6,9 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { Hero } from "@/components/Hero";
 import { CaseStudies } from "@/components/CaseStudies";
+import { AppShowcase } from "@/components/AppShowcase";
 import { Reveal } from "@/components/Reveal";
-import { experience, impact, person, projects, stack } from "@/content";
+import { apps, experience, impact, person, projects, stack } from "@/content";
 
 function Nav() {
   return (
@@ -19,6 +20,7 @@ function Nav() {
         <div className="flex items-center gap-1 text-sm text-muted">
           <a href="#work" className="hidden rounded-[10px] px-3 py-2 hover:text-fg sm:block">Work</a>
           <a href="#projects" className="hidden rounded-[10px] px-3 py-2 hover:text-fg sm:block">Projects</a>
+          <a href="#apps" className="hidden rounded-[10px] px-3 py-2 hover:text-fg md:block">Apps</a>
           <a href="#experience" className="hidden rounded-[10px] px-3 py-2 hover:text-fg md:block">Experience</a>
           <a href="#contact" className="rounded-[10px] px-3 py-2 hover:text-fg">Contact</a>
           <a
@@ -116,6 +118,22 @@ export default function Home() {
                 </Reveal>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section id="apps" className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-28">
+          <Reveal>
+            <SectionHeading>Apps I&apos;ve built</SectionHeading>
+            <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-muted">
+              Full products, front to back. Screenshots are from the running apps with demo data.
+            </p>
+          </Reveal>
+          <div className="mt-14 space-y-24">
+            {apps.map((a) => (
+              <Reveal key={a.name}>
+                <AppShowcase app={a} />
+              </Reveal>
+            ))}
           </div>
         </section>
 
