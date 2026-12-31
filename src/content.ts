@@ -419,6 +419,7 @@ export type AppProject = {
   summary: string;
   points: string[];
   status: string;
+  href?: string;
   stack: string[];
   frame: "desktop" | "phone";
   shots: AppShot[];
@@ -447,7 +448,7 @@ export const apps: AppProject[] = [
     ],
   },
   {
-    name: "Wedding Snaps",
+    name: "Snap-it",
     tagline: "A QR-code disposable camera for weddings",
     summary:
       "Guests scan a QR card on their table and shoot a limited number of photos per event in the phone browser, with no app and no login. The photos land in the couple's Google Drive, one folder per event.",
@@ -457,13 +458,32 @@ export const apps: AppProject[] = [
       "Designed for 500 guests arriving within a minute; the API only signs URLs and writes small records.",
     ],
     status:
-      "Built and tested locally (71 tests, plus Playwright on iPhone and Pixel profiles); not deployed yet, and the load test hasn't been run. Guest screens after the redesign, in light and dark.",
+      "Built and tested locally (141 tests, plus Playwright on iPhone and Pixel profiles); not deployed yet, and the load test hasn't been run. Guest screens after the redesign, in light and dark.",
     stack: ["TypeScript", "React", "AWS Lambda", "DynamoDB", "S3", "AWS CDK", "Google Drive API"],
     frame: "phone",
     shots: [
-      { src: "/apps/snaps-camera-light.jpg", alt: "Wedding Snaps guest camera screen in the light theme: couple names, live event card, shots left and a large shutter button", w: 554, h: 1200, label: "Camera" },
-      { src: "/apps/snaps-camera-dark.jpg", alt: "Wedding Snaps guest camera screen in the dark Sangeet Night theme", w: 554, h: 1200, label: "Dark theme" },
-      { src: "/apps/snaps-name-prompt.jpg", alt: "Wedding Snaps first-visit prompt asking the guest for an optional first name", w: 537, h: 1200, label: "First visit" },
+      { src: "/apps/snaps-camera-light.jpg", alt: "Snap-it guest camera screen in the light theme: couple names, live event card, shots left and a large shutter button", w: 554, h: 1200, label: "Camera" },
+      { src: "/apps/snaps-camera-dark.jpg", alt: "Snap-it guest camera screen in the dark Sangeet Night theme", w: 554, h: 1200, label: "Dark theme" },
+      { src: "/apps/snaps-name-prompt.jpg", alt: "Snap-it first-visit prompt asking the guest for an optional first name", w: 537, h: 1200, label: "First visit" },
+    ],
+  },
+  {
+    name: "Wallet System",
+    tagline: "A wallet API that stays correct under retries and races",
+    summary:
+      "Create a wallet, credit and debit it, sort the history and export it as CSV. A small interface over a backend built around one question: what happens when requests collide or repeat?",
+    points: [
+      "Money is stored as integer paise and parsed from decimal text, so 0.1 + 0.2 is exactly 0.3.",
+      "The balance check is part of the update itself: 30 parallel debits of ₹100 on a ₹1,000 wallet, and exactly 10 succeed.",
+      "An Idempotency-Key makes retries safe: 20 identical requests at once move the money one time, backed by a unique index.",
+    ],
+    status: "Public code. 51 tests, run against a real MongoDB replica set. No authentication: it's a demo, not a hosted service.",
+    href: "https://github.com/sharmaakhil-work/wallet-system",
+    stack: ["Node.js", "Express", "MongoDB", "Mongoose", "Jest", "Bootstrap"],
+    frame: "desktop",
+    shots: [
+      { src: "/apps/wallet-transactions.jpg", alt: "Wallet transaction history with credit and debit badges, signed rupee amounts and running balance", w: 1400, h: 875, label: "Transactions" },
+      { src: "/apps/wallet-home.jpg", alt: "Wallet page showing the balance and a form for making a credit or debit", w: 1400, h: 875, label: "Wallet" },
     ],
   },
 ];

@@ -101,6 +101,16 @@ export function AppShowcase({ app }: { app: AppProject }) {
         </ul>
         <p className="mt-5 max-w-[52ch] text-sm leading-relaxed text-fg/80">{app.status}</p>
         <p className="mt-4 font-mono text-xs text-muted">{app.stack.join("  /  ")}</p>
+        {app.href && (
+          <a
+            href={app.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-block text-sm underline decoration-line underline-offset-4 transition-colors hover:decoration-accent"
+          >
+            View {app.name} on GitHub
+          </a>
+        )}
       </div>
       {app.frame === "desktop" ? <DesktopGallery app={app} /> : <PhoneGallery app={app} />}
     </div>
