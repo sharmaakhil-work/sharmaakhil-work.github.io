@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+<channel>
+<title><![CDATA[Stories by Test Author on Medium]]></title>
+<link>https://medium.com/@test?source=rss-1------2</link>
+<item><title><![CDATA[Older post]]></title><link>https://medium.com/@test/older-post-aaa111?source=rss-1------2</link><pubDate>Mon, 02 Mar 2026 09:00:00 GMT</pubDate><content:encoded><![CDATA[<p>Short.</p>]]></content:encoded></item>
+<item><title><![CDATA[Why “exactly once” is a lie & what to do]]></title><link>https://medium.com/@test/exactly-once-bbb222?source=rss-1------2</link><pubDate>Sat, 30 May 2026 22:15:00 GMT</pubDate><content:encoded><![CDATA[<figure><img alt="" src="https://cdn-images-1.medium.com/x.png" /><figcaption>Photo by someone</figcaption></figure><h3>Introduction</h3><p>Queues deliver <strong>at least once</strong>, so your handler&#39;s job is to make the second delivery harmless &amp; cheap. Here is how an idempotency key, a unique index and one transaction get you there without a distributed lock.</p>]]></content:encoded></item>
+<item><title>Plain &amp; simple</title><link>https://blog.example.com/plain-ccc333?source=rss-1------2</link><pubDate>Wed, 01 Apr 2026 00:00:00 GMT</pubDate><description>&lt;p&gt;Text in a description.&lt;/p&gt;</description></item>
+</channel></rss>

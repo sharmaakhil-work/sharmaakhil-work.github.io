@@ -9,9 +9,19 @@ export const person = {
   email: "sharmaakhil.work@gmail.com",
   linkedin: "https://www.linkedin.com/in/akhilsharma-work",
   github: "https://github.com/sharmaakhil-work",
+  // Your Medium username without the "@". While it is empty, the Writing section and the
+  // Medium link stay hidden.
+  medium: "sharmaakhil.work",
   resume: "/Akhil-Sharma-Resume.pdf",
   notice: "Notice period: 30 days, can be shortened to 15",
 };
+
+// Address of the deployed Apps Script web app, ending in /exec. It is public by design.
+// While it is empty, the contact form falls back to the visitor's own email app.
+// `npm run dev:mock` points it at the local mock instead.
+const deployedBookingApi =
+  "https://script.google.com/macros/s/AKfycbzru-Pbjtfd3RUMOBFPozUCZ5tPNLSM2bKxaUas5PlCTkpV43tA4O1yRx4ntjalHrNf/exec";
+export const bookingApi = process.env.NEXT_PUBLIC_BOOKING_API || deployedBookingApi;
 
 export const recent = [
   { title: "Support assistant", line: "Tickets reaching the support team fell from about 800 a day to 180." },
@@ -479,7 +489,7 @@ export const apps: AppProject[] = [
     ],
     status: "Public code. 51 tests, run against a real MongoDB replica set. No authentication: it's a demo, not a hosted service.",
     href: "https://github.com/sharmaakhil-work/wallet-system",
-    stack: ["Node.js", "Express", "MongoDB", "Mongoose", "Jest", "Bootstrap"],
+    stack: ["Node.js", "Express", "MongoDB", "Mongoose", "Vitest", "Bootstrap"],
     frame: "desktop",
     shots: [
       { src: "/apps/wallet-transactions.jpg", alt: "Wallet transaction history with credit and debit badges, signed rupee amounts and running balance", w: 1400, h: 875, label: "Transactions" },

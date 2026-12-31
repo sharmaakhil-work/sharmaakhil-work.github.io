@@ -3,11 +3,15 @@ import {
   EnvelopeSimpleIcon,
   GithubLogoIcon,
   LinkedinLogoIcon,
+  MediumLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { Hero } from "@/components/Hero";
 import { CaseStudies } from "@/components/CaseStudies";
 import { AppShowcase } from "@/components/AppShowcase";
+import { ContactForm } from "@/components/ContactForm";
+import { ContributionGrid } from "@/components/ContributionGrid";
 import { Reveal } from "@/components/Reveal";
+import { Writing } from "@/components/Writing";
 import { apps, experience, impact, person, projects, stack } from "@/content";
 
 function Nav() {
@@ -179,6 +183,22 @@ export default function Home() {
           </div>
         </section>
 
+        <section id="github" className="border-t border-line">
+          <Reveal className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
+            <SectionHeading>GitHub</SectionHeading>
+            <ContributionGrid />
+          </Reveal>
+        </section>
+
+        {person.medium && (
+          <section id="writing" className="border-t border-line">
+            <Reveal className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
+              <SectionHeading>Writing</SectionHeading>
+              <Writing />
+            </Reveal>
+          </section>
+        )}
+
         <section id="contact" className="border-t border-line">
           <Reveal className="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
             <h2 className="max-w-[18ch] text-4xl font-semibold leading-[1.08] tracking-tighter md:text-6xl">
@@ -214,10 +234,24 @@ export default function Home() {
                 <GithubLogoIcon size={18} />
                 GitHub
               </a>
+              {person.medium && (
+                <a
+                  href={`https://medium.com/@${person.medium}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-[10px] border border-line px-5 py-3 text-[15px] font-medium transition-colors hover:bg-surface"
+                >
+                  <MediumLogoIcon size={18} />
+                  Medium
+                </a>
+              )}
             </div>
             <p className="mt-6 font-mono text-sm text-muted">{person.email}</p>
             <p className="mt-2 font-mono text-sm text-muted">{person.notice}</p>
           </Reveal>
+          <div className="mx-auto max-w-6xl px-5 pb-24 md:px-8 md:pb-32">
+            <ContactForm />
+          </div>
         </section>
       </main>
 
